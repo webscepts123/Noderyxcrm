@@ -1,5 +1,6 @@
 import { Controller } from "noderyx-framework";
 import { buildAdminThemeCss } from "../Services/AdminTheme.js";
+import { trackingStatus } from "../Services/TrackingTags.js";
 import { DEFAULT_LOGIN_PATH } from "../Services/CmsStore.js";
 
 export class AdminController extends Controller {
@@ -71,7 +72,16 @@ export class AdminController extends Controller {
     catch (error) { return this.redirect(`/nodecms/admin-settings?error=${encodeURIComponent(error.message)}#login-url`); }
     return this.redirect("/nodecms/admin-settings?saved=login#login-url");
   }
-  async dashboard() { if (!this.guard()) return; const { data, counts } = await this.store().dashboard(); return this.render("admin/dashboard", { user: this.user, counts, posts: data.posts.slice().reverse().slice(0, 6) }); }
+  async dashboard() { if (!this.guard()) return; const { data, counts } = await this.store().dashboard(); return this.render("admin/dashboard", { user: this.user, counts, tracking: trackingStatus(await this.store().integrations()), posts: data.posts.slice().reverse().slice(0, 6) }); }
+  async analyticsData() {
+    if (!this.guard()) return;
+    const report = await this.service("analytics").report(this.query.range);
+    const data = await this.store().read();
+    const titles = new Map([["/", "Home page"]]);
+    for (const post of data.posts) titles.set(`/${post.type}/${post.slug}`, post.title);
+    for (const category of data.categories) titles.set(`/category/${category.slug}`, `Category: ${category.name}`);
+    return this.json({ ...report, pages: report.pages.map((page) => ({ ...page, path: page.label, label: titles.get(page.label) ?? page.label })) });
+  }
   async posts() {
     if (!(await this.permissionGuard("content"))) return;
     const { data } = await this.store().dashboard();

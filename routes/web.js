@@ -8,5 +8,6 @@ export function registerWebRoutes(app) {
   app.post("/post/:slug/comments", CmsController.handle("addComment"));
   app.get("/page/:slug", CmsController.handle("page"));
   app.get("/category/:slug", CmsController.handle("category"));
+  app.post("/site-stats/collect", CmsController.handle("collectVisit"));
   app.get("/health", HomeController.handle("health"));
 }

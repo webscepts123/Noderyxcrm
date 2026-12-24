@@ -51,6 +51,7 @@ async function createProject(directory) {
     "package-lock.json",
     "public/generated",
     "public/uploads",
+    "storage/analytics",
     "storage/backups",
     "storage/cms.json"
   ]);

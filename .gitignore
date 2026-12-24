@@ -38,6 +38,9 @@ public/generated/
 platforms/mobile/www/
 platforms/native/
 
+# Visitor statistics written at runtime
+storage/analytics/
+
 # Written on the server by deploy.sh; can hold a GitHub token
 deployment/deploy.config
 

@@ -82,7 +82,9 @@ export default {
     // Multiple Noderyx projects on localhost share the framework CSRF cookie
     // across ports. Limit exemptions to authentication and theme/settings;
     // content, media, category, and logout mutations remain protected.
-    csrf: { exempt: ["/nodecms/login", "/nodecms/settings", "/nodecms/themes/activate"] },
+    // Browsers send the visit beacon without a token; the controller only
+    // accepts it from this site and it can do nothing but count a visit.
+    csrf: { exempt: ["/site-stats/collect", "/nodecms/login", "/nodecms/settings", "/nodecms/themes/activate"] },
     trustProxy: envBoolean("TRUST_PROXY", false),
     bodyLimit: envNumber("REQUEST_BODY_LIMIT", profile.security.bodyLimit),
     cors: envList("CORS_ORIGINS"),

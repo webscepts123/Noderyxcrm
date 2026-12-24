@@ -6,11 +6,14 @@
     <title>Dashboard — Noderyx CMS</title>
     <link rel="stylesheet" href="/public/cms.css">
     <link rel="stylesheet" href="/public/cms-workspace.css">
+    <link rel="stylesheet" href="/admin-theme.css?v=">
+    <link rel="stylesheet" href="/public/cms-analytics.css">
     <script src="/public/cms-admin.js" defer=""></script>
+    <script src="/public/cms-analytics.js" defer=""></script>
   </head>
-  <body class="admin-body">
+  <body class="admin-body dashboard-page">
     <div class="sidebar">
-      <a href="/nodecms" class="admin-brand">Noderyx CMS</a>
+      <a href="/nodecms" class="admin-brand"></a>
       <nav class="admin-nav">
         <a href="/nodecms" class="active">Dashboard</a>
         <p class="nav-section">Content</p>
@@ -32,6 +35,7 @@
         <a href="/nodecms/backups">Backups</a>
         <a href="/nodecms/integrations">Integrations</a>
         <a href="/nodecms/settings">Settings & SEO</a>
+        <a href="/nodecms/admin-settings">Admin settings</a>
       </nav>
       <form method="post" action="/nodecms/logout" class="logout">
         <input type="hidden" name="_csrf" value="">
@@ -64,6 +68,32 @@
           </div>
         </div>
         <div aria-hidden="true" class="welcome-mark">N</div>
+      </section>
+      <section id="analytics" data-analytics="/nodecms/analytics/data" aria-label="Site analytics" class="insights">
+        <div class="insights-head">
+          <div>
+            <h2>Site analytics</h2>
+            <p data-period="" class="muted">Loading visitor data…</p>
+          </div>
+          <div class="insights-controls">
+            <span data-live="" class="insights-live"></span>
+            <div role="group" aria-label="Date range" class="insights-ranges">
+              <button type="button" data-range="7">7 days</button>
+              <button type="button" data-range="30">30 days</button>
+              <button type="button" data-range="90">90 days</button>
+            </div>
+          </div>
+        </div>
+        <p role="status" data-message="" hidden="" class="insights-message"></p>
+        <div data-body="" class="insights-body"></div>
+        <div class="panel insights-tags">
+          <div class="panel-head">
+            <h2>Tracking integrations</h2>
+            <a href="/nodecms/integrations">Manage</a>
+          </div>
+          <ul>
+          </ul>
+        </div>
       </section>
       <section class="stats">
         <article class="stat">

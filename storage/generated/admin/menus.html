@@ -6,11 +6,12 @@
     <title>Menus — Noderyx CMS</title>
     <link rel="stylesheet" href="/public/cms.css">
     <link rel="stylesheet" href="/public/cms-workspace.css">
+    <link rel="stylesheet" href="/admin-theme.css?v=">
     <script src="/public/cms-admin.js" defer=""></script>
   </head>
   <body class="admin-body">
     <div class="sidebar">
-      <a href="/nodecms" class="admin-brand">Noderyx CMS</a>
+      <a href="/nodecms" class="admin-brand"></a>
       <nav class="admin-nav">
         <a href="/nodecms">Dashboard</a>
         <p class="nav-section">Content</p>
@@ -32,6 +33,7 @@
         <a href="/nodecms/backups">Backups</a>
         <a href="/nodecms/integrations">Integrations</a>
         <a href="/nodecms/settings">Settings & SEO</a>
+        <a href="/nodecms/admin-settings">Admin settings</a>
       </nav>
       <form method="post" action="/nodecms/logout" class="logout">
         <input type="hidden" name="_csrf" value="">

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Added site analytics to the dashboard: visitors, page views, sessions, bounce rate, time on site, pages per session, busiest hours, top pages, channels, sources, devices and browsers, for the last 7, 30 or 90 days. Counting is first-party and cookieless; data is kept in `storage/analytics` for 400 days. IP addresses are not stored.
+- Google Analytics 4, Google Ads and the Meta (Facebook) Pixel now load on public pages when their ID is set under Integrations.
+- Behind a proxy, set `TRUST_PROXY=true` so visitors are counted separately.
+
 ## 1.1.2 — 2026-11-19
 
 - Added admin settings for custom workspace branding and a configurable login URL.

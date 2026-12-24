@@ -1,10 +1,27 @@
 import { Controller } from "noderyx-framework";
+import { allowTrackingHosts, trackingTags } from "../Services/TrackingTags.js";
 
 export class CmsController extends Controller {
   store() { return this.service("cms"); }
   themes() { return this.service("themes"); }
   redirect(location) { this.context.response.baseHeaders.location = location; return this.context.text("", 303); }
   async shared() { const data = await this.store().read(); const theme = this.themes().get(data.settings.theme); const fallback = [{ label: "Home", url: "/" }, ...data.posts.filter((p) => p.type === "page" && p.status === "published").map((page) => ({ label: page.title, url: `/page/${page.slug}` }))]; const settings = { ...data.settings, theme: theme.id, metaTitle: data.settings.metaTitle || `${data.settings.siteName} — ${data.settings.tagline}`, metaDescription: data.settings.metaDescription || data.settings.description, robots: data.settings.indexSite === false ? "noindex,nofollow" : "index,follow" }; return { settings, theme, user: this.context.session?.user ?? null, navigation: data.menus.find((menu) => menu.location === "primary")?.items?.length ? data.menus.find((menu) => menu.location === "primary").items : fallback }; }
+  /** Public pages carry the visit counter plus any configured Google and Meta tags. */
+  async render(view, data = {}, status = 200) {
+    const tracking = trackingTags(await this.store().integrations());
+    const headers = this.context.response.baseHeaders;
+    if (headers["content-security-policy"]) headers["content-security-policy"] = allowTrackingHosts(headers["content-security-policy"], tracking);
+    // Signed-in staff are not visitors, so their own browsing is not counted.
+    const collect = this.context.session?.user ? "" : "/site-stats/collect";
+    return super.render(view, { ...data, tracking: { ...tracking, collect } }, status);
+  }
+  async collectVisit() {
+    const { headers } = this.request;
+    let sameOrigin = headers["sec-fetch-site"] === "same-origin";
+    if (!headers["sec-fetch-site"]) { try { sameOrigin = new URL(headers.origin).host === headers.host; } catch { /* no origin: not a browser beacon */ } }
+    if (sameOrigin && !this.context.session?.user) await this.service("analytics").record(this.body, { ip: this.context.ip, agent: String(headers["user-agent"] ?? "").slice(0, 500), host: headers.host });
+    return this.context.text("", 204);
+  }
   async home() { const shared = await this.shared(); return this.render(this.themes().view(shared.theme.id, "home"), { ...shared, posts: await this.store().publicPosts() }); }
   async post() { let post = await this.store().findPublished(this.params.slug, "post"); if (!post) return this.abort(404); const shared = await this.shared(); const data = await this.store().read(); post = { ...post, seoTitle: post.seoTitle || `${post.title} — ${shared.settings.siteName}`, seoDescription: post.seoDescription || post.excerpt }; return this.render(this.themes().view(shared.theme.id, "post"), { ...shared, post, comments: data.comments.filter((comment) => comment.postId === post.id && comment.status === "approved"), commentSent: this.query.comment === "pending", allowComments: true }); }
   async page() { let post = await this.store().findPublished(this.params.slug, "page"); if (!post) return this.abort(404); const shared = await this.shared(); post = { ...post, blocks: post.blocks?.length ? post.blocks : null, seoTitle: post.seoTitle || `${post.title} — ${shared.settings.siteName}`, seoDescription: post.seoDescription || post.excerpt }; return this.render(this.themes().view(shared.theme.id, "page"), { ...shared, post, comments: [], allowComments: false }); }

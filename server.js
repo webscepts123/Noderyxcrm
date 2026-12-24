@@ -4,6 +4,7 @@ import { CmsStore } from "./app/Services/CmsStore.js";
 import { ThemeManager } from "./app/Services/ThemeManager.js";
 import { PluginManager } from "./app/Services/PluginManager.js";
 import { ArchiveInstaller } from "./app/Services/ArchiveInstaller.js";
+import { AnalyticsStore } from "./app/Services/AnalyticsStore.js";
 import { registerCmsRoutes, registerLoginRoutes, requireCmsAuthentication } from "./routes/cms.js";
 import { registerWebRoutes } from "./routes/web.js";
 
@@ -28,6 +29,7 @@ const app = noderyx({
 
 app.provide("ai", ai(config.ai));
 app.provide("cms", await new CmsStore().initialize());
+app.provide("analytics", new AnalyticsStore(undefined, { timezone: config.app.timezone, secret: config.security.appKey }));
 app.provide("themes", new ThemeManager());
 const plugins = new PluginManager(config.packages);
 app.provide("plugins", plugins);

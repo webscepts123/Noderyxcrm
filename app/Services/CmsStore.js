@@ -377,17 +377,18 @@ export class CmsStore {
         ]
       },
       {
-        id: "marketing", name: "Paid marketing", blurb: "Sync audiences and report conversions to ad platforms.",
+        id: "marketing", name: "Paid marketing", blurb: "Measure campaigns on your site and store ad platform credentials.",
         providers: [
-          { id: "googleAds", name: "Google Ads", description: "Developer token plus an OAuth refresh token for the manager account.", required: ["developerToken", "customerId"], fields: [
+          { id: "googleAds", name: "Google Ads", description: "Enter the Google tag ID to load the Google Ads tag on every public page. The API credentials are optional.", required: ["tagId"], fields: [
+            { key: "tagId", label: "Google tag ID", placeholder: "AW-123456789", env: "GOOGLE_ADS_TAG_ID" },
             { key: "developerToken", label: "Developer token", secret: true, env: "GOOGLE_ADS_DEVELOPER_TOKEN" },
             { key: "customerId", label: "Customer ID", placeholder: "123-456-7890", env: "GOOGLE_ADS_CUSTOMER_ID" },
             { key: "refreshToken", label: "Refresh token", secret: true, env: "GOOGLE_ADS_REFRESH_TOKEN" }
           ] },
-          { id: "metaAds", name: "Meta Ads", description: "System-user access token and the ad account your pixel belongs to.", required: ["accessToken", "adAccountId"], fields: [
+          { id: "metaAds", name: "Meta (Facebook) Pixel & Ads", description: "Enter the Pixel ID to load the Meta Pixel on every public page. The access token and ad account are optional.", required: ["pixelId"], fields: [
+            { key: "pixelId", label: "Pixel ID", placeholder: "123456789012345", env: "META_ADS_PIXEL_ID" },
             { key: "accessToken", label: "Access token", secret: true, env: "META_ADS_ACCESS_TOKEN" },
-            { key: "adAccountId", label: "Ad account ID", placeholder: "act_1234567890", env: "META_ADS_ACCOUNT_ID" },
-            { key: "pixelId", label: "Pixel ID", env: "META_ADS_PIXEL_ID" }
+            { key: "adAccountId", label: "Ad account ID", placeholder: "act_1234567890", env: "META_ADS_ACCOUNT_ID" }
           ] },
           { id: "linkedinAds", name: "LinkedIn Ads", description: "OAuth access token and the sponsored account ID.", required: ["accessToken", "accountId"], fields: [
             { key: "accessToken", label: "Access token", secret: true, env: "LINKEDIN_ADS_ACCESS_TOKEN" },
@@ -406,7 +407,7 @@ export class CmsStore {
             { key: "apiKey", label: "API key", secret: true, env: "MAILCHIMP_API_KEY" },
             { key: "audienceId", label: "Audience ID", env: "MAILCHIMP_AUDIENCE_ID" }
           ] },
-          { id: "googleAnalytics", name: "Google Analytics 4", description: "Measurement ID and a Measurement Protocol API secret for server-side events.", required: ["measurementId"], fields: [
+          { id: "googleAnalytics", name: "Google Analytics 4", description: "Enter the Measurement ID to load Google Analytics on every public page. The API secret is optional.", required: ["measurementId"], fields: [
             { key: "measurementId", label: "Measurement ID", placeholder: "G-XXXXXXXXXX", env: "GA4_MEASUREMENT_ID" },
             { key: "apiSecret", label: "API secret", secret: true, env: "GA4_API_SECRET" }
           ] }

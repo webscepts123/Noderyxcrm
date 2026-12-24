@@ -50,6 +50,7 @@ export function registerCmsRoutes(app) {
   app.post(`${CMS_PATH}/workspace/:kind`, AdminController.handle("saveWorkspace"));
   app.post(`${CMS_PATH}/workspace/:kind/:id/delete`, AdminController.handle("deleteWorkspace"));
   app.get(CMS_PATH, AdminController.handle("dashboard"));
+  app.get(`${CMS_PATH}/analytics/data`, AdminController.handle("analyticsData"));
   app.get(`${CMS_PATH}/posts`, AdminController.handle("posts"));
   app.get(`${CMS_PATH}/posts/new`, AdminController.handle("editor"));
   app.get(`${CMS_PATH}/posts/:id/edit`, AdminController.handle("editor"));

@@ -7,6 +7,7 @@ html lang="en"
     meta property="og:image" content="{{post.featuredImage}}"
     title "{{post.seoTitle}}"
     link rel="stylesheet" href="{{theme.stylesheet}}"
+    script src="/public/site-analytics.js" defer="" data-collect="{{tracking.collect}}" data-ga="{{tracking.ga}}" data-ads="{{tracking.ads}}" data-pixel="{{tracking.pixel}}"
     link rel="stylesheet" href="/public/builder-content.css"
     if post.blocks
       link rel="stylesheet" href="/builder-style/{{post.type}}/{{post.slug}}"

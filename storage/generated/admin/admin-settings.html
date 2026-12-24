@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin settings — </title>
+    <link rel="stylesheet" href="/public/cms.css">
+    <link rel="stylesheet" href="/public/cms-workspace.css">
+    <link rel="stylesheet" href="/admin-theme.css?v=">
+    <script src="/public/cms-admin.js" defer=""></script>
+  </head>
+  <body class="admin-body">
+    <div class="sidebar">
+      <a href="/nodecms" class="admin-brand"></a>
+      <nav class="admin-nav">
+        <a href="/nodecms">Dashboard</a>
+        <p class="nav-section">Content</p>
+        <a href="/nodecms/posts">Posts</a>
+        <a href="/nodecms/posts?type=page">Pages</a>
+        <a href="/nodecms/media">Media</a>
+        <a href="/nodecms/categories">Categories</a>
+        <a href="/nodecms/comments">Comments</a>
+        <p class="nav-section">Workspace</p>
+        <a href="/nodecms/workspace/tasks">Editorial tasks</a>
+        <a href="/nodecms/workspace/notes">Team notes</a>
+        <p class="nav-section">Appearance</p>
+        <a href="/nodecms/menus">Menus</a>
+        <a href="/nodecms/themes">Themes</a>
+        <a href="/nodecms/plugins">Plugins</a>
+        <p class="nav-section">System</p>
+        <a href="/nodecms/users">Users</a>
+        <a href="/nodecms/roles">Roles & permissions</a>
+        <a href="/nodecms/backups">Backups</a>
+        <a href="/nodecms/integrations">Integrations</a>
+        <a href="/nodecms/settings">Settings & SEO</a>
+        <a href="/nodecms/admin-settings" class="active">Admin settings</a>
+      </nav>
+      <form method="post" action="/nodecms/logout" class="logout">
+        <input type="hidden" name="_csrf" value="">
+        <button type="submit">Sign out</button>
+      </form>
+    </div>
+    <a href="#workspace" class="skip-link">Skip to content</a>
+    <header class="cms-toolbar">
+      <a href="/" class="toolbar-site">N / Visit site ↗</a>
+      <span class="toolbar-label">Administration</span>
+      <a href="/nodecms/posts/new" class="toolbar-new">+ New content</a>
+      <span class="toolbar-user"></span>
+    </header>
+    <main id="workspace" class="admin-main">
+      <header class="admin-top"></header>
+      <header class="admin-top">
+        <div>
+          <p class="kicker">Administration</p>
+          <h1>Admin settings</h1>
+          <p class="muted">Brand the admin panel and choose a private login address.</p>
+        </div>
+      </header>
+      <form method="post" action="/nodecms/admin-settings/appearance" data-admin-appearance="" class="panel stack admin-settings-form">
+        <input type="hidden" name="_csrf" value="">
+        <input type="hidden" name="logoDataUrl" value="" data-logo-data="">
+        <div class="panel-head">
+          <h2 id="branding">Logo & name</h2>
+          <span class="muted">Sidebar and login screen</span>
+        </div>
+        <div class="admin-logo-row">
+          <div data-logo-preview="" class="admin-logo-preview">
+            <span class="muted">No logo — the name is shown instead</span>
+          </div>
+          <div class="stack">
+            <label>Admin panel name
+              <input name="brandName" value="" maxlength="60" required="">
+            </label>
+            <label>Upload a logo
+              <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-logo-file="">
+            </label>
+            <p data-logo-message="" class="field-hint">PNG, JPG, GIF or WebP, up to 150 KB. Wide logos around 360 × 80 px look best.</p>
+            <label>…or enter an image path on this site
+              <input name="logoUrl" value="" placeholder="/public/uploads/logo.png" data-logo-url="">
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" name="showBrandName">
+              <span>Show the name next to the logo</span>
+            </label>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="primary">Save appearance</button>
+          <button type="submit" name="reset" value="1" formnovalidate="" data-confirm="Reset every admin colour and the logo to the defaults?" class="linklike">Reset to defaults</button>
+        </div>
+      </form>
+      <form id="login-url" method="post" action="/nodecms/admin-settings/login-url" class="panel stack admin-settings-form">
+        <input type="hidden" name="_csrf" value="">
+        <div class="panel-head">
+          <h2>Login URL</h2>
+          <span class="muted">Security</span>
+        </div>
+        <p class="muted">Move the sign-in page to a private address. Once set, the default /nodecms/login address returns 404, and signed-out visitors to /nodecms are no longer redirected to the login form.</p>
+        <p>
+          <span>Current login address: </span>
+          <strong class="login-url-current"></strong>
+        </p>
+        <label>Custom login path
+          <span class="slug-input">
+            <span class="slug-prefix">/</span>
+            <input name="loginSlug" value="" placeholder="my-secret-login" maxlength="64" autocomplete="off">
+          </span>
+        </label>
+        <p class="field-hint">3–64 lowercase letters, numbers, or hyphens. Leave empty to use /nodecms/login. Bookmark the new address before you sign out. If you lose it, delete adminSecurity.loginSlug from storage/cms.json and restart the app.</p>
+        <div class="form-actions">
+          <button type="submit" data-confirm="Change the login URL? You will need the new address to sign in next time." class="primary">Save login URL</button>
+        </div>
+      </form>
+    </main>
+  </body>
+</html>
