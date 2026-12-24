@@ -79,7 +79,9 @@ html lang="en"
         div.insights-body data-body=""
         div.panel.insights-tags
           div.panel-head
-            h2 "Tracking integrations"
+            div
+              h2 "Third-party tracking (optional)"
+              p.muted "The analytics above are built into this CMS and work without these. Google and Facebook only load when you add their ID."
             a href="/nodecms/integrations" "Manage"
           ul
             for tag in tracking
