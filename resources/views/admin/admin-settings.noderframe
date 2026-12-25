@@ -3,6 +3,7 @@ html lang="en"
     meta charset="utf-8"
     meta name="viewport" content="width=device-width, initial-scale=1"
     title "Admin settings — {{admin.brandName}}"
+    link rel="stylesheet" href="/public/fontawesome/css/all.min.css"
     link rel="stylesheet" href="/public/cms.css"
     link rel="stylesheet" href="/public/cms-workspace.css"
     link rel="stylesheet" href="/admin-theme.css?v={{admin.version}}"
@@ -31,6 +32,12 @@ html lang="en"
         a href="/nodecms/menus" "Menus"
         a href="/nodecms/themes" "Themes"
         a href="/nodecms/plugins" "Plugins"
+        if admin.hasPluginNav
+          p.nav-section "Installed plugins"
+          for item in admin.pluginNav
+            a.nav-plugin href="{{item.url}}"
+              span class="nav-plugin-icon {{item.icon}}" aria-hidden="true"
+              span.nav-plugin-label "{{item.name}}"
         p.nav-section "System"
         a href="/nodecms/users" "Users"
         a href="/nodecms/roles" "Roles & permissions"
@@ -53,7 +60,7 @@ html lang="en"
         div
           p.kicker "Administration"
           h1 "Admin settings"
-          p.muted "Brand the admin panel and choose a private login address."
+          p.muted "Brand the admin panel, choose a private login address, and connect outside services."
       if notice
         p.notice.success "{{notice}}"
       if error
@@ -94,6 +101,25 @@ html lang="en"
               label.checkbox-row
                 input type="checkbox" name="removeLogo"
                 span "Remove the logo"
+        div.color-group data-typography=""
+          div.panel-head
+            h2 id="fonts" "Fonts"
+            span.muted "Fonts already on each visitor's device, so nothing is downloaded."
+          div.color-grid
+            for field in typography
+              label.color-field
+                span "{{field.label}}"
+                select name="{{field.key}}"
+                  for option in field.options
+                    if option.selected
+                      option value="{{option.value}}" data-stack="{{option.stack}}" selected="" "{{option.label}}"
+                    else
+                      option value="{{option.value}}" data-stack="{{option.stack}}" "{{option.label}}"
+          div.font-sample aria-hidden="true"
+            div.font-sample-menu data-font-sample="menu" "Posts · Pages · Media"
+            div
+              strong data-font-sample="heading" "Heading sample"
+              p data-font-sample="body" "The quick brown fox jumps over the lazy dog. 0123456789"
         for group in colorGroups
           div.color-group
             div.panel-head
@@ -106,9 +132,93 @@ html lang="en"
                   span.color-input
                     input type="color" name="{{field.key}}" value="{{field.value}}" data-color-sync=""
                     input type="text" value="{{field.value}}" maxlength="7" pattern="#[0-9a-fA-F]{6}" aria-label="{{field.label}} hex value" data-color-text=""
+        div.color-group data-login-designer=""
+          input type="hidden" name="loginForm" value="1"
+          div.panel-head
+            h2 id="login" "Login form"
+            a.linklike href="{{loginPath}}?preview=1" target="_blank" rel="noopener" "Open saved login page ↗"
+          div.login-preview data-login-preview="" aria-hidden="true" hidden=""
+            div.login-preview-card data-part="card"
+              div.login-preview-brand data-part="brand"
+              div.login-preview-title data-part="title"
+              div.login-preview-muted data-part="subtitle"
+              div.login-preview-label data-part="email"
+              div.login-preview-input data-part="input" "name@example.com"
+              div.login-preview-label data-part="password"
+              div.login-preview-input data-part="input" "••••••••"
+              div.login-preview-button data-part="button"
+              div.login-preview-center data-part="back"
+              div.login-preview-center data-part="footer"
+          h3 "Login logo"
+          input type="hidden" name="loginLogoDataUrl" value="" data-login-logo-data=""
+          div.color-grid
+            label.color-field
+              span "Upload a login logo"
+              input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-login-logo-file=""
+            label.color-field
+              span "…or pick from the media library"
+              select data-login-logo-media=""
+                option value="" "Choose an image"
+                for image in siteImages
+                  option value="{{image.url}}" "{{image.title}}"
+            label.color-field
+              span "…or enter an image path"
+              input type="text" name="loginLogoUrl" value="{{appearance.loginLogoUrl}}" placeholder="Same as the admin logo"
+          p.field-hint.login-logo-hint data-login-logo-message="" "PNG, JPG, GIF or WebP, up to 150 KB. Leave the path empty to use the admin logo."
+          h3 "Wording"
+          p.field-hint "Leave the title, subtitle, or footer note empty to hide it. An empty brand name uses the admin panel name."
+          div.color-grid
+            for field in loginTexts
+              label.color-field
+                span "{{field.label}}"
+                input type="text" name="{{field.key}}" value="{{field.value}}" maxlength="{{field.maxlength}}"
+          div.login-toggles
+            label.checkbox-row
+              if appearance.loginShowBrand
+                input type="checkbox" name="loginShowBrand" checked=""
+              else
+                input type="checkbox" name="loginShowBrand"
+              span "Show the logo or name"
+            label.checkbox-row
+              if appearance.loginShowBack
+                input type="checkbox" name="loginShowBack" checked=""
+              else
+                input type="checkbox" name="loginShowBack"
+              span "Show the back link"
+          h3 "Layout & background"
+          div.color-grid
+            for field in loginLayout
+              label.color-field
+                span "{{field.label}}"
+                select name="{{field.key}}"
+                  for option in field.options
+                    if option.selected
+                      option value="{{option.value}}" selected="" "{{option.label}}"
+                    else
+                      option value="{{option.value}}" "{{option.label}}"
+            label.color-field
+              span "Background image path"
+              input type="text" name="loginBgImage" value="{{appearance.loginBgImage}}" placeholder="/public/uploads/background.jpg"
+            label.color-field
+              span "…or pick from the media library"
+              select data-login-media=""
+                option value="" "Choose an image"
+                for image in siteImages
+                  if image.selected
+                    option value="{{image.url}}" selected="" "{{image.title}}"
+                  else
+                    option value="{{image.url}}" "{{image.title}}"
+          h3 "Colours"
+          div.color-grid
+            for field in loginColors
+              label.color-field
+                span "{{field.label}}"
+                span.color-input
+                  input type="color" name="{{field.key}}" value="{{field.value}}" data-color-sync=""
+                  input type="text" value="{{field.value}}" maxlength="7" pattern="#[0-9a-fA-F]{6}" aria-label="{{field.label}} hex value" data-color-text=""
         div.form-actions
           button.primary type="submit" "Save appearance"
-          button.linklike type="submit" name="reset" value="1" formnovalidate="" data-confirm="Reset every admin colour and the logo to the defaults?" "Reset to defaults"
+          button.linklike type="submit" name="reset" value="1" formnovalidate="" data-confirm="Reset every admin colour, the fonts, the login form, and the logo to the defaults?" "Reset to defaults"
       form.panel.stack.admin-settings-form id="login-url" method="post" action="/nodecms/admin-settings/login-url"
         input type="hidden" name="_csrf" value="{{csrfToken}}"
         div.panel-head
@@ -127,3 +237,38 @@ html lang="en"
           button.primary type="submit" data-confirm="Change the login URL? You will need the new address to sign in next time." "Save login URL"
           if customLogin
             button.linklike type="submit" name="reset" value="1" formnovalidate="" data-confirm="Restore the default /nodecms/login address?" "Restore default URL"
+      header.admin-top id="integrations"
+        div
+          p.kicker "Connections"
+          h2 "Integrations"
+          p.muted "Backup, SMS, advertising, analytics, chat, and email marketing. The Integrations screen shows these same settings. Leave a secret field blank to keep the current value."
+      form.stack.settings-form#integrations-form method="post" action="/nodecms/admin-settings/integrations"
+        input type="hidden" name="_csrf" value="{{csrfToken}}"
+        for category in categories
+          div.integration-category
+            div.integration-category-head
+              h2 "{{category.name}}"
+              span.integration-count "{{category.ready}}/{{category.total}} connected"
+            p.muted "{{category.blurb}}"
+            for provider in category.providers
+              section.integration-group data-key="{{provider.id}}"
+                button.integration-toggle type="button"
+                  span.integration-name "{{provider.name}}"
+                  if provider.configured
+                    span.tag.on "Connected"
+                  else
+                    span.tag.off "Not configured"
+                  span.chevron "▾"
+                div.integration-fields
+                  p.muted "{{provider.description}}"
+                  for field in provider.fields
+                    label "{{field.label}}"
+                      if field.secret
+                        input type="password" name="{{field.name}}" placeholder="{{field.placeholder}}" autocomplete="off"
+                      else
+                        input name="{{field.name}}" value="{{field.value}}" placeholder="{{field.placeholder}}"
+                    if field.removable
+                      label.checkbox-row
+                        input type="checkbox" name="{{field.name}}__remove"
+                        span "Remove the saved {{field.label}}"
+        button.primary type="submit" "Save integrations"

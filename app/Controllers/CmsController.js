@@ -22,7 +22,20 @@ export class CmsController extends Controller {
     if (sameOrigin && !this.context.session?.user) await this.service("analytics").record(this.body, { ip: this.context.ip, agent: String(headers["user-agent"] ?? "").slice(0, 500), host: headers.host });
     return this.context.text("", 204);
   }
-  async home() { const shared = await this.shared(); return this.render(this.themes().view(shared.theme.id, "home"), { ...shared, posts: await this.store().publicPosts() }); }
+  async home() {
+    const shared = await this.shared();
+    if (shared.theme.pro && shared.settings.homePageId) {
+      const data = await this.store().read();
+      const selected = data.posts.find(p => p.id === shared.settings.homePageId && p.type === "page" && p.status === "published");
+      const page = selected && this.store().decorate(selected, data);
+      if (page) return this.render(this.themes().view(shared.theme.id, "page"), {
+        ...shared, comments: [], allowComments: false,
+        post: { ...page, blocks: page.blocks?.length ? page.blocks : null,
+          seoTitle: shared.settings.metaTitle, seoDescription: shared.settings.metaDescription }
+      });
+    }
+    return this.render(this.themes().view(shared.theme.id, "home"), { ...shared, posts: await this.store().publicPosts() });
+  }
   async post() { let post = await this.store().findPublished(this.params.slug, "post"); if (!post) return this.abort(404); const shared = await this.shared(); const data = await this.store().read(); post = { ...post, seoTitle: post.seoTitle || `${post.title} — ${shared.settings.siteName}`, seoDescription: post.seoDescription || post.excerpt }; return this.render(this.themes().view(shared.theme.id, "post"), { ...shared, post, comments: data.comments.filter((comment) => comment.postId === post.id && comment.status === "approved"), commentSent: this.query.comment === "pending", allowComments: true }); }
   async page() { let post = await this.store().findPublished(this.params.slug, "page"); if (!post) return this.abort(404); const shared = await this.shared(); post = { ...post, blocks: post.blocks?.length ? post.blocks : null, seoTitle: post.seoTitle || `${post.title} — ${shared.settings.siteName}`, seoDescription: post.seoDescription || post.excerpt }; return this.render(this.themes().view(shared.theme.id, "page"), { ...shared, post, comments: [], allowComments: false }); }
   async category() { const shared = await this.shared(); const all = await this.store().publicPosts(); const category = decodeURIComponent(this.params.slug); return this.render(this.themes().view(shared.theme.id, "home"), { ...shared, posts: all.filter((p) => p.categorySlug === category), categoryTitle: `Category: ${all.find((p) => p.categorySlug === category)?.category ?? category}` }); }

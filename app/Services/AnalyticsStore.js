@@ -5,6 +5,7 @@ import { join } from "node:path";
 const DAY_MS = 86_400_000;
 const SESSION_GAP_MS = 30 * 60_000;
 const ACTIVE_WINDOW_MS = 5 * 60_000;
+const LIVE_MINUTES = 30;
 const MAX_ENGAGED_MS = 60 * 60_000;
 const MAX_DAY_BYTES = 50 * 1024 * 1024;
 const RETENTION_DAYS = 400;
@@ -50,7 +51,7 @@ export function sourceOf({ referrer, campaign, host }) {
 }
 
 function emptyDay() {
-  return { views: 0, visitors: 0, sessions: 0, bounces: 0, engagedMs: 0, pages: {}, sources: {}, channels: {}, devices: {}, browsers: {}, hours: Array(24).fill(0), lastSeen: {} };
+  return { views: 0, visitors: 0, sessions: 0, bounces: 0, engagedMs: 0, pages: {}, sources: {}, channels: {}, devices: {}, browsers: {}, hours: Array(24).fill(0), lastSeen: {}, recent: [] };
 }
 
 /**
@@ -96,6 +97,10 @@ export function summarizeDay(events) {
     close();
     if (counted) day.visitors += 1;
   }
+  // Enough for the live view, which only ever looks back this far from "now".
+  const views = events.filter((event) => event.k === "v");
+  const latest = views.reduce((last, event) => Math.max(last, event.t), 0);
+  day.recent = views.filter((event) => latest - event.t <= LIVE_MINUTES * 60_000).map(({ t, v, p }) => ({ t, v, p }));
   return day;
 }
 
@@ -124,6 +129,8 @@ export class AnalyticsStore {
     const part = Object.fromEntries(this.format.formatToParts(time).map(({ type, value }) => [type, value]));
     return { day: `${part.year}-${part.month}-${part.day}`, hour: Number(part.hour) };
   }
+
+  today() { return this.local(this.clock()).day; }
 
   /** Record a page view or an engagement ping. Returns false when it is ignored. */
   async record(input, { ip, agent, host } = {}) {
@@ -194,6 +201,36 @@ export class AnalyticsStore {
     return days;
   }
 
+  /** Who is on the site now, and page views per minute for the last half hour. */
+  async live() {
+    const now = this.clock();
+    const from = now - LIVE_MINUTES * 60_000;
+    const days = await Promise.all([...new Set([this.local(from).day, this.local(now).day])].map((day) => this.day(day)));
+    const views = days.flatMap((day) => day.recent).filter((view) => view.t > from && view.t <= now).sort((a, b) => a.t - b.t);
+    const active = new Map();
+    for (const day of days) for (const [visitor, seen] of Object.entries(day.lastSeen)) if (now - seen <= ACTIVE_WINDOW_MS) active.set(visitor, null);
+    // The page each active visitor opened last is the one they are on.
+    for (const view of views) if (active.has(view.v)) active.set(view.v, view.p);
+    const pages = {};
+    for (const path of active.values()) if (path) bump(pages, path);
+    const minutes = Array(LIVE_MINUTES).fill(0);
+    for (const view of views) minutes[LIVE_MINUTES - 1 - Math.floor((now - view.t) / 60_000)] += 1;
+    return { activeNow: active.size, views: views.length, minutes, pages: Object.entries(pages).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value).slice(0, 4) };
+  }
+
+  /** Average page views for each weekday (Monday first) and hour, over tracked days only. */
+  weekdayHours(days, firstDay) {
+    const totals = Array.from({ length: 7 }, () => Array(24).fill(0));
+    const counted = Array(7).fill(0);
+    for (const { date, summary } of days) {
+      if (!firstDay || date < firstDay) continue;
+      const weekday = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
+      counted[weekday] += 1;
+      summary.hours.forEach((value, hour) => { totals[weekday][hour] += value; });
+    }
+    return totals.map((hours, weekday) => hours.map((value) => (counted[weekday] ? value / counted[weekday] : null)));
+  }
+
   async report(requested = 30) {
     const range = ANALYTICS_RANGES.includes(Number(requested)) ? Number(requested) : 30;
     const now = this.clock();
@@ -232,6 +269,7 @@ export class AnalyticsStore {
         bounceRate: summary.sessions ? summary.bounces / summary.sessions : null
       })),
       hours: Array.from({ length: 24 }, (_, hour) => current.reduce((total, { summary }) => total + summary.hours[hour], 0)),
+      weekdayHours: this.weekdayHours(current, firstDay),
       pages: ranked("pages", 8),
       sources: ranked("sources", 8),
       channels: CHANNELS.map((label) => ({ label, value: channels[label] ?? 0 })),

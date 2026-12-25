@@ -9,22 +9,28 @@ html lang="en"
     link rel="stylesheet" href="/admin-theme.css?v={{admin.version}}"
   body.login-body
     main.login-card
-      if admin.logoUrl
-        a.login-logo href="/" aria-label="{{admin.brandName}}"
-          img src="{{admin.logoUrl}}" alt="{{admin.brandName}}"
-          if admin.showBrandName
-            span "{{admin.brandName}}"
-      else
-        a.login-logo href="/" "{{admin.brandName}}"
-      h1 "Welcome back"
-      p.muted "Sign in to manage your website."
+      if login.loginShowBrand
+        if login.logo
+          a.login-logo href="/" aria-label="{{login.name}}"
+            img src="{{login.logo}}" alt="{{login.name}}"
+            if admin.showBrandName
+              span "{{login.name}}"
+        else
+          a.login-logo href="/" "{{login.name}}"
+      if login.loginTitle
+        h1 "{{login.loginTitle}}"
+      if login.loginSubtitle
+        p.muted "{{login.loginSubtitle}}"
       if error
         div.notice.error "That email or password is incorrect."
       form.stack method="post" action="{{loginPath}}"
         input type="hidden" name="_csrf" value="{{csrfToken}}"
-        label "Email"
-          input type="email" name="email" required="" autocomplete="email" value="admin@example.com"
-        label "Password"
+        label "{{login.loginEmailLabel}}"
+          input type="email" name="email" required="" autocomplete="email"
+        label "{{login.loginPasswordLabel}}"
           input type="password" name="password" required="" autocomplete="current-password"
-        button.primary type="submit" "Sign in"
-      a.back-link href="/" "← Back to site"
+        button.primary type="submit" "{{login.loginButtonLabel}}"
+      if login.loginShowBack
+        a.back-link href="/" "{{login.loginBackLabel}}"
+      if login.loginFooter
+        p.login-footer "{{login.loginFooter}}"

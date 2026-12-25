@@ -8,7 +8,7 @@ html lang="en"
     title "{{settings.metaTitle}}"
     link rel="stylesheet" href="{{theme.stylesheet}}"
     script src="/public/site-analytics.js" defer="" data-collect="{{tracking.collect}}" data-ga="{{tracking.ga}}" data-ads="{{tracking.ads}}" data-pixel="{{tracking.pixel}}"
-  body.site-body
+  body.site-body data-palette="{{settings.proPalette}}" data-grid="{{settings.proGrid}}"
     header.site-header
       div.wrap.header-row
         a.brand href="/" "{{settings.siteName}}"
@@ -20,7 +20,10 @@ html lang="en"
     main
       section.hero
         div.wrap
-          span.eyebrow "Noderyx publishing"
+          if theme.pro
+            span.eyebrow "{{settings.siteName}}"
+          else
+            span.eyebrow "Noderyx publishing"
           if categoryTitle
             h1 "{{categoryTitle}}"
           else
@@ -29,7 +32,13 @@ html lang="en"
       section.wrap.content-section
         div.section-heading
           h2 "Latest stories"
-          span "Thoughts, guides and news"
+          if theme.pro
+            script src="/public/theme-2027.js" defer=""
+            input.story-search type="search" hidden="" placeholder="Search these stories" aria-label="Search these stories"
+          else
+            span "Thoughts, guides and news"
+        if theme.pro
+          div.story-status role="status"
         div.post-grid
           for post in posts
             article.post-card

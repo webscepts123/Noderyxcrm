@@ -34,7 +34,7 @@ const ADMIN_ONLY_PERMISSIONS = ["settings", "themes", "plugins", "backups", "int
 export const DEFAULT_LOGIN_PATH = "/nodecms/login";
 // Single path segments the public site, CMS, or framework already answer, so a
 // custom login slug can never shadow them.
-const RESERVED_SLUGS = ["nodecms", "public", "post", "page", "category", "health", "builder-style", "admin-theme.css", "uploads", "api", "login", "admin", "__noderyx", "__untitled"];
+const RESERVED_SLUGS = ["nodecms", "public", "post", "page", "category", "health", "builder-style", "admin-theme.css", "uploads", "api", "login", "admin", "install", "__noderyx", "__untitled"];
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 const UPLOAD_TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp" };
 
@@ -58,8 +58,149 @@ export const ADMIN_APPEARANCE_DEFAULTS = Object.freeze({
   widgetText: "#17221c",
   widgetAccent: "#237a52",
   welcomeBg: "#ffffff",
-  welcomeText: "#17221c"
+  welcomeText: "#17221c",
+  sidebarHeading: "#7f9088",
+  sidebarHoverBg: "#263a30",
+  sidebarHoverText: "#d9e6de",
+  sidebarActiveBg: "#28553d",
+  sidebarActiveText: "#ffffff",
+  buttonText: "#ffffff",
+  linkColor: "#237a52",
+  pageBg: "#f0f0f1",
+  pageHeading: "#1d2327",
+  pageText: "#1d2327",
+  pageMuted: "#646970",
+  panelBg: "#ffffff",
+  borderColor: "#dcdcde",
+  tableHeadBg: "#f6f7f7",
+  tableHoverBg: "#eff6f1",
+  inputBg: "#ffffff",
+  inputText: "#1d2327",
+  loginButtonBg: "#237a52",
+  loginButtonText: "#ffffff",
+  loginHeading: "#17221c",
+  loginInputBg: "#ffffff",
+  loginInputText: "#1d2327",
+  loginInputBorder: "#ccd7d0",
+  loginCardBorder: "#dcdcde",
+  loginButtonHover: "#1e6746",
+  loginLogoUrl: "",
+  loginBrandName: "",
+  loginButtonRadius: "3",
+  loginButtonSize: "medium",
+  loginButtonWidth: "full",
+  loginFieldRadius: "8",
+  loginTitle: "Welcome back",
+  loginSubtitle: "Sign in to manage your website.",
+  loginEmailLabel: "Email",
+  loginPasswordLabel: "Password",
+  loginButtonLabel: "Sign in",
+  loginBackLabel: "← Back to site",
+  loginFooter: "",
+  loginShowBrand: true,
+  loginShowBack: true,
+  loginBgImage: "",
+  loginBgStyle: "gradient",
+  loginBgOverlay: "0",
+  loginPosition: "center",
+  loginAlign: "left",
+  loginCardWidth: "440",
+  loginCardRadius: "4",
+  loginCardShadow: "soft",
+  loginLogoSize: "64",
+  bodyFont: "system",
+  headingFont: "inherit",
+  menuFont: "inherit",
+  fontSize: "13",
+  menuFontSize: "13",
+  menuFontWeight: "400"
 });
+
+// Fonts are system stacks: the CSP blocks third-party font hosts, and a stack
+// needs no download. Only these ids are stored; the CSS comes from this list.
+export const ADMIN_FONTS = Object.freeze([
+  { id: "system", label: "System default", stack: '-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif' },
+  { id: "arial", label: "Arial / Helvetica", stack: 'Arial,Helvetica,sans-serif' },
+  { id: "verdana", label: "Verdana", stack: 'Verdana,Geneva,sans-serif' },
+  { id: "tahoma", label: "Tahoma", stack: 'Tahoma,Geneva,sans-serif' },
+  { id: "trebuchet", label: "Trebuchet MS", stack: '"Trebuchet MS",Tahoma,sans-serif' },
+  { id: "humanist", label: "Humanist (Optima / Candara)", stack: 'Optima,Candara,"Noto Sans",sans-serif' },
+  { id: "rounded", label: "Rounded", stack: 'ui-rounded,"Hiragino Maru Gothic ProN",Quicksand,Comfortaa,"Arial Rounded MT Bold",Calibri,sans-serif' },
+  { id: "georgia", label: "Georgia", stack: 'Georgia,"Times New Roman",serif' },
+  { id: "palatino", label: "Palatino", stack: '"Palatino Linotype",Palatino,"Book Antiqua",serif' },
+  { id: "times", label: "Times New Roman", stack: '"Times New Roman",Times,serif' },
+  { id: "mono", label: "Monospace", stack: 'ui-monospace,Consolas,Menlo,"Courier New",monospace' }
+]);
+const FONT_IDS = ADMIN_FONTS.map((font) => font.id);
+const FONT_SIZES = ["12", "13", "14", "15", "16", "17", "18"];
+export const ADMIN_TYPOGRAPHY = Object.freeze({
+  bodyFont: FONT_IDS,
+  headingFont: ["inherit", ...FONT_IDS],
+  menuFont: ["inherit", ...FONT_IDS],
+  fontSize: FONT_SIZES,
+  menuFontSize: FONT_SIZES,
+  menuFontWeight: ["400", "500", "600", "700"]
+});
+
+export const ADMIN_LOGIN_LAYOUT = Object.freeze({
+  loginBgStyle: ["gradient", "solid", "image"],
+  loginBgOverlay: ["0", "20", "40", "60", "80"],
+  loginPosition: ["left", "center", "right"],
+  loginAlign: ["left", "center"],
+  loginCardWidth: ["360", "440", "520", "620"],
+  loginCardRadius: ["0", "4", "12", "20", "28"],
+  loginCardShadow: ["none", "soft", "strong"],
+  loginLogoSize: ["40", "64", "96", "128"],
+  loginFieldRadius: ["0", "3", "8", "14", "24"],
+  loginButtonRadius: ["0", "3", "8", "14", "24"],
+  loginButtonSize: ["small", "medium", "large"],
+  loginButtonWidth: ["full", "left", "center", "right"]
+});
+const ADMIN_CHOICES = { ...ADMIN_TYPOGRAPHY, ...ADMIN_LOGIN_LAYOUT };
+// Wording on the login form. A blank optional text hides that line; a blank
+// required one falls back to its default so the form always stays usable.
+const LOGIN_TEXTS = {
+  loginBrandName: { max: 60 }, loginTitle: { max: 80 }, loginSubtitle: { max: 200 }, loginFooter: { max: 200 },
+  loginEmailLabel: { max: 40, required: true }, loginPasswordLabel: { max: 40, required: true },
+  loginButtonLabel: { max: 40, required: true }, loginBackLabel: { max: 60, required: true }
+};
+// The CSP only allows same-origin images, so these must live on this site. The
+// pattern also keeps the path safe inside a quoted CSS url().
+const SITE_IMAGE = /^\/(?!\/)[^\s"'()<>\\]+$/;
+
+/** Blend two #rrggbb colours; `amount` is the percentage of the first. */
+function mixHex(first, second, amount) {
+  const channel = (hex, i) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+  return "#" + [0, 1, 2].map((i) => Math.round((channel(first, i) * amount + channel(second, i) * (100 - amount)) / 100).toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * Fill in and validate a stored appearance. Colours added after a site was
+ * branded follow that site's own palette rather than the stock green one.
+ */
+export function resolveAdminAppearance(stored = {}) {
+  const result = { ...ADMIN_APPEARANCE_DEFAULTS, ...stored };
+  const valid = (key) => HEX_COLOR.test(String(stored[key] ?? ""));
+  for (const key of APPEARANCE_COLORS) if (!valid(key)) result[key] = ADMIN_APPEARANCE_DEFAULTS[key];
+  const inherit = (key, value) => { if (!valid(key)) result[key] = value; };
+  const { sidebarBg, sidebarText, accentColor } = result;
+  if (sidebarBg !== ADMIN_APPEARANCE_DEFAULTS.sidebarBg || sidebarText !== ADMIN_APPEARANCE_DEFAULTS.sidebarText) {
+    inherit("sidebarHeading", mixHex(sidebarText, sidebarBg, 65));
+    inherit("sidebarHoverBg", mixHex(sidebarText, sidebarBg, 10));
+    inherit("sidebarHoverText", sidebarText);
+    inherit("sidebarActiveBg", mixHex(sidebarText, sidebarBg, 18));
+    inherit("sidebarActiveText", sidebarText);
+  }
+  inherit("linkColor", accentColor);
+  inherit("loginButtonBg", accentColor);
+  inherit("loginHeading", result.loginText);
+  inherit("loginInputBg", result.inputBg);
+  inherit("loginInputText", result.inputText);
+  inherit("loginButtonHover", mixHex("#000000", result.loginButtonBg, 15));
+  for (const key of ["loginBgImage", "loginLogoUrl"]) if (!SITE_IMAGE.test(String(result[key]))) result[key] = "";
+  for (const [key, allowed] of Object.entries(ADMIN_CHOICES)) if (!allowed.includes(String(result[key]))) result[key] = ADMIN_APPEARANCE_DEFAULTS[key];
+  return result;
+}
 const APPEARANCE_COLORS = Object.keys(ADMIN_APPEARANCE_DEFAULTS).filter((key) => HEX_COLOR.test(String(ADMIN_APPEARANCE_DEFAULTS[key])));
 
 export function validateLoginSlug(value) {
@@ -82,6 +223,25 @@ export class CmsStore {
     return Object.fromEntries(PERMISSION_CATALOG.map((permission) => [permission.id, role === "Administrator" || !ADMIN_ONLY_PERMISSIONS.includes(permission.id)]));
   }
 
+  /** Contents of a brand-new site. The first administrator becomes the author of the welcome post. */
+  starterData({ siteName, tagline = "Ideas, stories, and updates.", admins, loginSlug = "" }) {
+    const createdAt = now();
+    return {
+      settings: { siteName, tagline, description: "A modern publishing site powered by Noderyx.", theme: "default", postsPerPage: 9 },
+      users: admins.map((admin, index) => ({ id: index + 1, name: admin.name, email: admin.email, password: hashPassword(admin.password), role: "Administrator", createdAt })),
+      categories: [{ id: 1, name: "General", slug: "general", description: "General updates" }],
+      posts: [{ id: 1, type: "post", title: "Welcome to Noderyx CMS", slug: "welcome-to-noderyx-cms", excerpt: "Your new publishing platform is ready.", content: "This is your first post. Sign in to the dashboard to edit it, publish new stories, create pages, and customize your site.", status: "published", categoryId: 1, authorId: 1, featuredImage: "", createdAt, updatedAt: createdAt, publishedAt: createdAt }],
+      media: [],
+      comments: [],
+      menus: [{ id: 1, name: "Primary", location: "primary", items: [{ id: 1, label: "Home", url: "/", order: 1 }] }],
+      revisions: [],
+      integrations: {},
+      adminAppearance: { ...ADMIN_APPEARANCE_DEFAULTS },
+      adminSecurity: { loginSlug },
+      rolePermissions: Object.fromEntries(ROLES.map((role) => [role, this.defaultPermissionsFor(role)]))
+    };
+  }
+
   async initialize() {
     await mkdir(dirname(this.file), { recursive: true });
     try {
@@ -90,21 +250,12 @@ export class CmsStore {
       else this.loginSlug = String(data.adminSecurity?.loginSlug ?? "");
     } catch (error) {
       if (error?.code !== "ENOENT") throw error;
-      const createdAt = now();
-      await this.save({
-        settings: { siteName: process.env.SITE_NAME ?? "Noderyx CMS", tagline: "Ideas, stories, and updates.", description: "A modern publishing site powered by Noderyx.", theme: "default", postsPerPage: 9 },
-        users: [{ id: 1, name: "Administrator", email: process.env.CMS_ADMIN_EMAIL ?? "admin@example.com", password: hashPassword(process.env.CMS_ADMIN_PASSWORD ?? "changeme123"), role: "Administrator", createdAt }],
-        categories: [{ id: 1, name: "General", slug: "general", description: "General updates" }],
-        posts: [{ id: 1, type: "post", title: "Welcome to Noderyx CMS", slug: "welcome-to-noderyx-cms", excerpt: "Your new publishing platform is ready.", content: "This is your first post. Sign in to the dashboard to edit it, publish new stories, create pages, and customize your site.", status: "published", categoryId: 1, authorId: 1, featuredImage: "", createdAt, updatedAt: createdAt, publishedAt: createdAt }],
-        media: [],
-        comments: [],
-        menus: [{ id: 1, name: "Primary", location: "primary", items: [{ id: 1, label: "Home", url: "/", order: 1 }] }],
-        revisions: [],
-        integrations: {},
-        adminAppearance: { ...ADMIN_APPEARANCE_DEFAULTS },
-        adminSecurity: { loginSlug: "" },
-        rolePermissions: Object.fromEntries(ROLES.map((role) => [role, this.defaultPermissionsFor(role)]))
-      });
+      // The install form normally creates this file; without a configured password
+      // the account gets a random one, never a publicly known default.
+      await this.save(this.starterData({
+        siteName: process.env.SITE_NAME ?? "Noderyx CMS",
+        admins: [{ name: process.env.CMS_ADMIN_NAME || "Administrator", email: process.env.CMS_ADMIN_EMAIL || "admin@example.com", password: process.env.CMS_ADMIN_PASSWORD || randomBytes(24).toString("base64url") }]
+      }));
     }
     return this;
   }
@@ -120,7 +271,7 @@ export class CmsStore {
     for (const [key, value] of Object.entries(settings)) if (data.settings[key] === undefined) { data.settings[key] = value; changed = true; }
     if (!data.integrations || typeof data.integrations !== "object") { data.integrations = {}; changed = true; }
     if (!data.adminAppearance || typeof data.adminAppearance !== "object") { data.adminAppearance = {}; changed = true; }
-    for (const [key, value] of Object.entries(ADMIN_APPEARANCE_DEFAULTS)) if (data.adminAppearance[key] === undefined) { data.adminAppearance[key] = value; changed = true; }
+    if (Object.keys(ADMIN_APPEARANCE_DEFAULTS).some((key) => data.adminAppearance[key] === undefined)) { data.adminAppearance = resolveAdminAppearance(data.adminAppearance); changed = true; }
     if (!data.adminSecurity || typeof data.adminSecurity !== "object") { data.adminSecurity = { loginSlug: "" }; changed = true; }
     if (!data.rolePermissions || typeof data.rolePermissions !== "object") { data.rolePermissions = {}; changed = true; }
     for (const role of ROLES) {
@@ -246,23 +397,35 @@ export class CmsStore {
   async saveSettings(input) { return this.mutate((data) => { data.settings = { ...data.settings, siteName: String(input.siteName).trim(), tagline: String(input.tagline).trim(), description: String(input.description).trim(), theme: String(input.theme || data.settings.theme || "default"), metaTitle: String(input.metaTitle ?? "").trim(), metaDescription: String(input.metaDescription ?? "").trim(), socialImage: String(input.socialImage ?? "").trim(), indexSite: input.indexSite === "on" }; }); }
   /** Path of the sign-in screen: the custom slug when one is set, otherwise the default. */
   loginPath() { return this.loginSlug ? `/${this.loginSlug}` : DEFAULT_LOGIN_PATH; }
-  async adminAppearance() { const data = await this.read(); return { ...ADMIN_APPEARANCE_DEFAULTS, ...(data.adminAppearance ?? {}) }; }
+  async adminAppearance() { const data = await this.read(); return resolveAdminAppearance(data.adminAppearance ?? {}); }
   async adminSecurity() { const data = await this.read(); return { loginSlug: "", ...(data.adminSecurity ?? {}) }; }
 
   async saveAdminAppearance(input) {
     let uploaded = "";
     if (input.logoDataUrl) uploaded = await this.storeImageUpload(input.logoDataUrl, "admin-logo");
     const logoUrl = String(input.logoUrl ?? "").trim();
-    // The CSP only allows same-origin images, so the logo must live on this site
-    // (an upload or a media library item).
-    if (logoUrl && !/^\/(?!\/)[^\s"'()<>\\]+$/.test(logoUrl)) throw new Error("The logo must be a path on this site, such as /public/uploads/logo.png. Upload it or add it to the media library first.");
+    if (logoUrl && !SITE_IMAGE.test(logoUrl)) throw new Error("The logo must be a path on this site, such as /public/uploads/logo.png. Upload it or add it to the media library first.");
+    const loginLogoUrl = input.loginLogoDataUrl ? await this.storeImageUpload(input.loginLogoDataUrl, "login-logo") : String(input.loginLogoUrl ?? "").trim();
+    if (loginLogoUrl && !SITE_IMAGE.test(loginLogoUrl)) throw new Error("The login logo must be a path on this site, such as /public/uploads/logo.png. Upload it or add it to the media library first.");
+    const loginBgImage = String(input.loginBgImage ?? "").trim();
+    if (loginBgImage && !SITE_IMAGE.test(loginBgImage)) throw new Error("The login background must be a path on this site, such as /public/uploads/background.jpg. Add it to the media library first.");
     return this.mutate((data) => {
-      const current = { ...ADMIN_APPEARANCE_DEFAULTS, ...(data.adminAppearance ?? {}) };
-      if (input.reset === "1") { data.adminAppearance = { ...ADMIN_APPEARANCE_DEFAULTS }; return data.adminAppearance; }
+      const current = resolveAdminAppearance(data.adminAppearance ?? {});
+      // Keep a fresh updatedAt: it versions the stylesheet URL.
+      if (input.reset === "1") { data.adminAppearance = { ...ADMIN_APPEARANCE_DEFAULTS, updatedAt: now() }; return data.adminAppearance; }
       const next = { ...current, brandName: String(input.brandName ?? "").trim().slice(0, 60) || ADMIN_APPEARANCE_DEFAULTS.brandName, showBrandName: input.showBrandName === "on" };
       next.logoUrl = input.removeLogo === "on" ? "" : (uploaded || logoUrl);
       // An invalid colour keeps the stored value instead of breaking the stylesheet.
       for (const key of APPEARANCE_COLORS) if (HEX_COLOR.test(String(input[key] ?? ""))) next[key] = String(input[key]).toLowerCase();
+      for (const [key, rule] of Object.entries(LOGIN_TEXTS)) {
+        if (input[key] === undefined) continue;
+        next[key] = String(input[key]).trim().slice(0, rule.max) || (rule.required ? ADMIN_APPEARANCE_DEFAULTS[key] : "");
+      }
+      if (loginLogoUrl || input.loginLogoUrl !== undefined) next.loginLogoUrl = loginLogoUrl;
+      if (input.loginBgImage !== undefined) next.loginBgImage = loginBgImage;
+      // An unticked checkbox is not submitted, so only read these from the full form.
+      if (input.loginForm === "1") { next.loginShowBrand = input.loginShowBrand === "on"; next.loginShowBack = input.loginShowBack === "on"; }
+      for (const [key, allowed] of Object.entries(ADMIN_CHOICES)) if (allowed.includes(String(input[key] ?? ""))) next[key] = String(input[key]);
       next.updatedAt = now();
       data.adminAppearance = next;
       return next;
@@ -275,6 +438,14 @@ export class CmsStore {
     return loginSlug;
   }
 
+  async customizePro(input) {
+    return this.mutate((data) => {
+      const page = data.posts.find(p => p.type === "page" && p.status === "published" && String(p.id) === input.homePageId);
+      data.settings.homePageId = page?.id ?? "";
+      data.settings.proPalette = ["violet", "ocean", "ember"].includes(input.palette) ? input.palette : "violet";
+      data.settings.proGrid = input.grid === "two" ? "two" : "three";
+    });
+  }
   async activateTheme(id) { return this.mutate((data) => { data.settings.theme = String(id); }); }
 
   async addUser(input) { return this.mutate((data) => { const email = String(input.email).trim().toLowerCase(); if (data.users.some((u) => u.email.toLowerCase() === email)) throw new Error("Email already exists"); data.users.push({ id: Math.max(0, ...data.users.map((u) => u.id)) + 1, name: String(input.name).trim(), email, password: hashPassword(String(input.password)), role: ["Administrator", "Editor", "Author"].includes(input.role) ? input.role : "Author", createdAt: now() }); }); }
@@ -372,7 +543,7 @@ export class CmsStore {
           { id: "paid2marketing", name: "Paid2Marketing", description: "SMS service at paid2marketing.com. API key plus the sender ID shown to recipients.", required: ["apiKey"], fields: [
             { key: "apiKey", label: "API key", secret: true, env: "PAID2MARKETING_API_KEY" },
             { key: "senderId", label: "Sender ID", placeholder: "Noderyx", env: "PAID2MARKETING_SENDER_ID" },
-            { key: "apiUrl", label: "API base URL", placeholder: "https://paid2marketing.com/api", env: "PAID2MARKETING_API_URL" }
+            { key: "apiUrl", label: "API base URL", placeholder: "https://paid2marketing.com/api", default: "https://paid2marketing.com/api", env: "PAID2MARKETING_API_URL" }
           ] }
         ]
       },
@@ -422,13 +593,14 @@ export class CmsStore {
     const defaults = {};
     for (const provider of this.integrationProviders()) {
       defaults[provider.id] = {};
-      for (const field of provider.fields) defaults[provider.id][field.key] = process.env[field.env] ?? "";
+      for (const field of provider.fields) defaults[provider.id][field.key] = process.env[field.env] || field.default || "";
     }
     return defaults;
   }
 
-  // Environment variables are the default; values saved from the Integrations
-  // screen take precedence and are merged field by field.
+  // Values are managed in the admin panel (Admin settings and Integrations).
+  // Environment variables still work as a fallback, so sites that set them
+  // before they were dropped from .env.example keep their connections.
   async integrations() {
     const stored = (await this.read()).integrations ?? {};
     const merged = {};
@@ -447,9 +619,11 @@ export class CmsStore {
       for (const provider of providers) {
         next[provider.id] = {};
         for (const field of provider.fields) {
-          const raw = String(input[`${provider.id}__${field.key}`] ?? "").trim();
-          // A blank secret field keeps whatever is stored; plain fields are replaced.
-          next[provider.id][field.key] = field.secret ? (raw || current[provider.id]?.[field.key] || "") : raw;
+          const name = `${provider.id}__${field.key}`;
+          const raw = String(input[name] ?? "").trim();
+          // A blank secret field keeps whatever is stored unless its "remove" box is ticked; plain fields are replaced.
+          const kept = input[`${name}__remove`] ? "" : current[provider.id]?.[field.key];
+          next[provider.id][field.key] = field.secret ? (raw || kept || "") : raw;
         }
       }
       data.integrations = next;

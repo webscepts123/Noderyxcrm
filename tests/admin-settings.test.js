@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { CmsStore, DEFAULT_LOGIN_PATH, validateLoginSlug } from "../app/Services/CmsStore.js";
+import { CmsStore, DEFAULT_LOGIN_PATH, resolveAdminAppearance, validateLoginSlug } from "../app/Services/CmsStore.js";
 import { buildAdminThemeCss } from "../app/Services/AdminTheme.js";
 import { requireCmsAuthentication } from "../routes/cms.js";
 
@@ -79,6 +79,53 @@ test("admin appearance saves valid colours, rejects bad ones, and resets", async
     assert.equal(appearance.sidebarBg, "#12271d");
     assert.equal(appearance.brandName, "Noderyx CMS");
   });
+});
+
+test("the login form wording, layout and background can be customised safely", async () => {
+  await withStore(async (store) => {
+    await store.saveAdminAppearance({ loginForm: "1", loginTitle: "", loginButtonLabel: " ", loginFooter: "Need help? Call us.", loginShowBack: "on", loginBgStyle: "image", loginBgImage: "/public/uploads/bg.jpg", loginPosition: "right", loginLogoUrl: "/public/uploads/login.png", loginButtonBg: "#aa0000", loginButtonHover: "#880000", loginButtonRadius: "24", loginButtonWidth: "center", loginCardWidth: "9999" });
+    const appearance = await store.adminAppearance();
+    assert.equal(appearance.loginTitle, "");
+    assert.equal(appearance.loginButtonLabel, "Sign in");
+    assert.equal(appearance.loginFooter, "Need help? Call us.");
+    assert.equal(appearance.loginShowBrand, false);
+    assert.equal(appearance.loginShowBack, true);
+    assert.equal(appearance.loginCardWidth, "440");
+    const css = buildAdminThemeCss(appearance);
+    assert.match(css, /\.login-body\{background:linear-gradient\([^{}]*url\("\/public\/uploads\/bg\.jpg"\)/);
+    assert.match(css, /justify-items:right/);
+    assert.equal(appearance.loginLogoUrl, "/public/uploads/login.png");
+    assert.match(css, /\.login-body \.primary\{background:#aa0000;[^}]*border-radius:24px;[^}]*align-self:center\}/);
+    assert.match(css, /\.primary:hover[^{]*\{background:#880000\}/);
+    await assert.rejects(store.saveAdminAppearance({ loginLogoUrl: "//evil.example/x.png" }));
+    await assert.rejects(store.saveAdminAppearance({ loginBgImage: "https://cdn.example/bg.jpg" }));
+    await store.saveAdminAppearance({ brandName: "Acme" });
+    assert.equal((await store.adminAppearance()).loginShowBack, true);
+  });
+  assert.doesNotMatch(buildAdminThemeCss({ loginBgStyle: "image", loginBgImage: '/x"),url(//evil' }), /evil/);
+});
+
+test("admin fonts are limited to the known list", async () => {
+  await withStore(async (store) => {
+    await store.saveAdminAppearance({ bodyFont: "georgia", menuFont: "x;}body{color:red", fontSize: "16", menuFontSize: "400" });
+    const appearance = await store.adminAppearance();
+    assert.equal(appearance.bodyFont, "georgia");
+    assert.equal(appearance.menuFont, "inherit");
+    assert.equal(appearance.fontSize, "16");
+    assert.equal(appearance.menuFontSize, "13");
+    assert.match(buildAdminThemeCss(appearance), /\.admin-body,\.login-body\{font-family:Georgia,[^}]*font-size:16px\}/);
+  });
+  assert.doesNotMatch(buildAdminThemeCss({ bodyFont: "x;}body{color:red", fontSize: "1px}" }), /color:red|1px\}\}/);
+});
+
+test("new menu colours follow a sidebar that was already branded", () => {
+  const branded = resolveAdminAppearance({ sidebarBg: "#ffffff", sidebarText: "#2563eb", accentColor: "#aa0000" });
+  assert.equal(branded.sidebarActiveText, "#2563eb");
+  assert.equal(branded.sidebarActiveBg, "#d8e3fb");
+  assert.equal(branded.linkColor, "#aa0000");
+  assert.equal(resolveAdminAppearance({ sidebarBg: "#ffffff", sidebarActiveBg: "#123456" }).sidebarActiveBg, "#123456");
+  assert.equal(resolveAdminAppearance({}).sidebarActiveBg, "#28553d");
+  assert.match(buildAdminThemeCss(branded), /\.admin-nav a\.active,[^{]*\{background:#d8e3fb;color:#2563eb/);
 });
 
 test("the admin theme stylesheet only ever emits hex colours", () => {

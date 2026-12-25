@@ -1,7 +1,8 @@
 import { Controller } from "noderyx-framework";
 import { buildAdminThemeCss } from "../Services/AdminTheme.js";
+import { activityReport, attentionReport, commentReport, contentReport, taskReport } from "../Services/SiteMonitor.js";
 import { trackingStatus } from "../Services/TrackingTags.js";
-import { DEFAULT_LOGIN_PATH } from "../Services/CmsStore.js";
+import { ADMIN_FONTS, ADMIN_LOGIN_LAYOUT, ADMIN_TYPOGRAPHY, DEFAULT_LOGIN_PATH } from "../Services/CmsStore.js";
 
 export class AdminController extends Controller {
   store() { return this.service("cms"); }
@@ -18,10 +19,13 @@ export class AdminController extends Controller {
     this.context.response.baseHeaders.location = location;
     return this.context.text("", 303);
   }
-  /** Every admin view gets the branding (logo, name, stylesheet version) and the current login path. */
+  /** Every admin view gets the branding (logo, name, stylesheet version), the plugin menu and the current login path. */
   async render(view, data = {}, status = 200) {
     const appearance = await this.store().adminAppearance();
+    const pluginNav = this.user ? await this.service("plugins").navigation() : [];
     const admin = {
+      pluginNav,
+      hasPluginNav: pluginNav.length > 0,
       brandName: appearance.brandName,
       logoUrl: appearance.logoUrl,
       showBrandName: appearance.showBrandName,
@@ -29,8 +33,21 @@ export class AdminController extends Controller {
     };
     return super.render(view, { admin, loginPath: this.loginPath, ...data }, status);
   }
-  async login() { if (this.user) return this.redirect("/nodecms"); return this.render("admin/login", { error: this.query.error === "1" }); }
-  async authenticate() { const user = await this.store().authenticate(this.body.email, this.body.password); if (!user) return this.redirect(`${this.loginPath}?error=1`); this.context.session.user = user; return this.redirect("/nodecms"); }
+  async login() {
+    // Signed-in administrators can open the form with ?preview=1 to check its design.
+    const preview = this.query.preview === "1" && this.user?.role === "Administrator";
+    if (this.user && !preview) return this.redirect("/nodecms");
+    const appearance = await this.store().adminAppearance();
+    return this.render("admin/login", { error: this.query.error === "1", login: { ...appearance, logo: appearance.loginLogoUrl || appearance.logoUrl, name: appearance.loginBrandName || appearance.brandName } });
+  }
+  async authenticate() {
+    const user = await this.store().authenticate(this.body.email, this.body.password);
+    // A full disk or a read-only folder must not lock people out.
+    await this.service("monitor").recordSignIn(user).catch((error) => console.error("Sign-in log:", error.message));
+    if (!user) return this.redirect(`${this.loginPath}?error=1`);
+    this.context.session.user = user;
+    return this.redirect("/nodecms");
+  }
   async logout() { delete this.context.session.user; return this.redirect(this.loginPath); }
   isCustomLoginRequest() { return this.loginPath !== DEFAULT_LOGIN_PATH && `/${String(this.params.loginSlug ?? "").toLowerCase()}` === this.loginPath; }
   async customLogin() { if (!this.isCustomLoginRequest()) return this.abort(404); return this.login(); }
@@ -43,19 +60,48 @@ export class AdminController extends Controller {
     const appearance = await store.adminAppearance();
     const { loginSlug } = await store.adminSecurity();
     const origin = `${this.request.headers["x-forwarded-proto"] === "https" ? "https" : "http"}://${this.request.headers.host ?? "localhost"}`;
-    const notices = { appearance: "Admin appearance saved.", reset: "Admin appearance reset to the default colours.", login: "Login URL saved. Bookmark the new address — the old one now returns 404." };
+    const notices = { appearance: "Admin appearance saved.", reset: "Admin appearance reset to the defaults.", login: "Login URL saved. Bookmark the new address — the old one now returns 404.", integrations: "Integration settings saved." };
     const field = (key, label) => ({ key, label, value: appearance[key] });
     const colorGroups = [
-      { id: "menus", title: "Sidebar menu & toolbar", hint: "The left navigation menu and the top admin bar.", fields: [field("sidebarBg", "Menu background"), field("sidebarText", "Menu text"), field("sidebarActive", "Active item & icon"), field("toolbarBg", "Toolbar background"), field("toolbarText", "Toolbar text"), field("accentColor", "Buttons & links")] },
-      { id: "login", title: "Login screen", hint: "The sign-in page background is a two-colour gradient.", fields: [field("loginBg", "Background (start)"), field("loginBgEnd", "Background (end)"), field("loginCardBg", "Card background"), field("loginText", "Card text")] },
+      { id: "menus", title: "Sidebar menu", hint: "The left navigation menu.", fields: [field("sidebarBg", "Menu background"), field("sidebarText", "Menu text & icons"), field("sidebarHeading", "Section headings"), field("sidebarHoverBg", "Hover background"), field("sidebarHoverText", "Hover text"), field("sidebarActiveBg", "Active item background"), field("sidebarActiveText", "Active item text"), field("sidebarActive", "Active marker & brand icon")] },
+      { id: "toolbar", title: "Toolbar, buttons & links", hint: "The top admin bar and controls on every screen.", fields: [field("toolbarBg", "Toolbar background"), field("toolbarText", "Toolbar text"), field("accentColor", "Button background"), field("buttonText", "Button text"), field("linkColor", "Links")] },
+      { id: "content", title: "Page content", hint: "Backgrounds, text, tables, and form fields.", fields: [field("pageBg", "Page background"), field("pageHeading", "Headings"), field("pageText", "Text"), field("pageMuted", "Secondary text"), field("panelBg", "Panel background"), field("borderColor", "Borders"), field("tableHeadBg", "Table header"), field("tableHoverBg", "Table row hover"), field("inputBg", "Field background"), field("inputText", "Field text")] },
       { id: "widgets", title: "Dashboard widgets", hint: "Stat cards, panels, and the welcome banner on the dashboard.", fields: [field("widgetBg", "Widget background"), field("widgetText", "Widget text"), field("widgetAccent", "Numbers & links"), field("welcomeBg", "Welcome banner background"), field("welcomeText", "Welcome banner text")] }
     ];
+    const loginColors = [field("loginBg", "Background (start)"), field("loginBgEnd", "Background (end)"), field("loginCardBg", "Card background"), field("loginText", "Card text"), field("loginButtonBg", "Button background"), field("loginButtonText", "Button text"), field("loginButtonHover", "Button hover"), field("loginHeading", "Title & name"), field("loginInputBg", "Field background"), field("loginInputText", "Field text"), field("loginInputBorder", "Field border"), field("loginCardBorder", "Card border")];
+    const labels = { inherit: "Same as main font", 400: "Regular", 500: "Medium", 600: "Semi-bold", 700: "Bold" };
+    // Quotes are dropped from the stacks: views escape them twice in attributes, and CSS allows unquoted names.
+    const choice = (key, label, names = labels, unit = " px") => ({
+      key, label,
+      options: (ADMIN_TYPOGRAPHY[key] ?? ADMIN_LOGIN_LAYOUT[key]).map((value) => {
+        const font = ADMIN_FONTS.find((entry) => entry.id === value);
+        return { value, label: font?.label ?? names[value] ?? `${value}${unit}`, stack: (font?.stack ?? "").replaceAll('"', ""), selected: value === appearance[key] };
+      })
+    });
+    const typography = [choice("bodyFont", "Main font"), choice("headingFont", "Heading font"), choice("menuFont", "Menu font"), choice("fontSize", "Text size"), choice("menuFontSize", "Menu text size"), choice("menuFontWeight", "Menu text weight")];
+    const loginLayout = [
+      choice("loginPosition", "Form position", { left: "Left", center: "Centre", right: "Right" }),
+      choice("loginAlign", "Title alignment", { left: "Left", center: "Centre" }),
+      choice("loginCardWidth", "Card width", {}),
+      choice("loginCardRadius", "Corner roundness", { 0: "Square" }),
+      choice("loginCardShadow", "Card shadow", { none: "None", soft: "Soft", strong: "Strong" }),
+      choice("loginLogoSize", "Logo height", {}),
+      choice("loginFieldRadius", "Field corners", { 0: "Square" }),
+      choice("loginButtonRadius", "Button corners", { 0: "Square" }),
+      choice("loginButtonSize", "Button size", { small: "Small", medium: "Medium", large: "Large" }),
+      choice("loginButtonWidth", "Button width", { full: "Full width", left: "Fit text, left", center: "Fit text, centre", right: "Fit text, right" }),
+      choice("loginBgStyle", "Background type", { gradient: "Two-colour gradient", solid: "Solid colour", image: "Image" }),
+      choice("loginBgOverlay", "Colour over image", { 0: "None" }, "%")
+    ];
+    const text = (key, label, maxlength) => ({ key, label, maxlength, value: appearance[key] });
+    const loginTexts = [text("loginBrandName", "Brand name", 60), text("loginTitle", "Title", 80), text("loginSubtitle", "Subtitle", 200), text("loginEmailLabel", "Email label", 40), text("loginPasswordLabel", "Password label", 40), text("loginButtonLabel", "Button text", 40), text("loginBackLabel", "Back link text", 60), text("loginFooter", "Footer note", 200)];
     const { data } = await store.dashboard();
     const mediaImages = data.media.filter((item) => /\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(item.url)).map((item) => ({ url: item.url, title: item.title }));
     return this.render("admin/admin-settings", {
-      user: this.user, appearance, loginSlug, origin, colorGroups, mediaImages, hasMedia: mediaImages.length > 0,
+      user: this.user, appearance, loginSlug, origin, colorGroups, typography, loginColors, loginLayout, loginTexts, mediaImages, siteImages: mediaImages.filter((item) => item.url.startsWith("/")).map((item) => ({ ...item, selected: item.url === appearance.loginBgImage })), hasMedia: mediaImages.length > 0,
       loginUrl: `${origin}${this.loginPath}`,
       customLogin: Boolean(loginSlug),
+      categories: await this.integrationCategories(),
       notice: notices[this.query.saved] ?? "",
       error: this.query.error ? String(this.query.error).slice(0, 200) : ""
     });
@@ -72,15 +118,53 @@ export class AdminController extends Controller {
     catch (error) { return this.redirect(`/nodecms/admin-settings?error=${encodeURIComponent(error.message)}#login-url`); }
     return this.redirect("/nodecms/admin-settings?saved=login#login-url");
   }
+  async saveAdminIntegrations() {
+    if (!this.adminGuard()) return;
+    await this.store().saveIntegrations(this.body);
+    return this.redirect("/nodecms/admin-settings?saved=integrations");
+  }
   async dashboard() { if (!this.guard()) return; const { data, counts } = await this.store().dashboard(); return this.render("admin/dashboard", { user: this.user, counts, tracking: trackingStatus(await this.store().integrations()), posts: data.posts.slice().reverse().slice(0, 6) }); }
   async analyticsData() {
     if (!this.guard()) return;
     const report = await this.service("analytics").report(this.query.range);
-    const data = await this.store().read();
+    return this.json({ ...report, pages: this.titled(report.pages, await this.store().read()) });
+  }
+  /** Adds page titles to analytics rows, which only hold paths. */
+  titled(pages, data) {
     const titles = new Map([["/", "Home page"]]);
     for (const post of data.posts) titles.set(`/${post.type}/${post.slug}`, post.title);
     for (const category of data.categories) titles.set(`/category/${category.slug}`, `Category: ${category.name}`);
-    return this.json({ ...report, pages: report.pages.map((page) => ({ ...page, path: page.label, label: titles.get(page.label) ?? page.label })) });
+    return pages.map((page) => ({ ...page, path: page.label, label: titles.get(page.label) ?? page.label }));
+  }
+  /** Site monitor widgets. A widget the reader's role has no access to is left out of the response. */
+  async monitorData() {
+    if (!this.guard()) return;
+    const store = this.store();
+    const monitor = this.service("monitor");
+    const analytics = this.service("analytics");
+    const data = await store.read();
+    const isAdmin = this.user.role === "Administrator";
+    const can = (permission) => isAdmin || Boolean(data.rolePermissions?.[this.user.role]?.[permission]);
+    const live = await analytics.live();
+    const report = { live: { ...live, pages: this.titled(live.pages, data) } };
+    if (isAdmin) {
+      report.server = await monitor.server();
+      report.requests = monitor.requests();
+      report.signIns = await monitor.signIns();
+    }
+    if (can("content")) report.content = contentReport(data);
+    if (can("comments")) report.comments = commentReport(data);
+    if (can("workspace")) report.tasks = taskReport(data, analytics.today());
+    if (can("backups")) {
+      const files = (await store.backups()).map((file) => ({ name: file.name, size: file.size, at: Date.parse(file.createdAt) })).sort((a, b) => b.at - a.at);
+      report.backups = {
+        count: files.length, bytes: files.reduce((total, file) => total + file.size, 0), latest: files[0] ?? null, recent: files.slice(0, 3),
+        offsite: (await store.backupDestinations()).filter((item) => item.configured && !item.always).map((item) => item.label)
+      };
+    }
+    report.activity = activityReport(data, can);
+    report.attention = attentionReport({ ...report, settings: can("settings") ? data.settings : null });
+    return this.json(report);
   }
   async posts() {
     if (!(await this.permissionGuard("content"))) return;
@@ -133,7 +217,12 @@ export class AdminController extends Controller {
   async deleteMedia() { if (!(await this.permissionGuard("media"))) return; await this.store().deleteMedia(this.params.id); return this.redirect("/nodecms/media"); }
   async settings() { if (!(await this.permissionGuard("settings"))) return; const { data } = await this.store().dashboard(); const theme = this.service("themes").get(data.settings.theme); return this.render("admin/settings", { user: this.user, settings: { ...data.settings, theme: theme.id }, theme }); }
   async saveSettings() { if (!(await this.permissionGuard("settings"))) return; await this.store().saveSettings(this.body); return this.redirect("/nodecms/settings?saved=1"); }
-  async themes() { if (!(await this.permissionGuard("themes"))) return; const { data } = await this.store().dashboard(); return this.render("admin/themes", { user: this.user, themes: this.service("themes").all(), activeTheme: data.settings.theme, uploadError: this.query.error === "1" }); }
+  async themes() { if (!(await this.permissionGuard("themes"))) return; const { data } = await this.store().dashboard(); return this.render("admin/themes", { user: this.user, themes: this.service("themes").cards(data.settings.theme), settings: data.settings, pages: data.posts.filter(p => p.type === "page" && p.status === "published"), uploadError: this.query.error === "1" }); }
+  async customizePro() {
+    if (!(await this.permissionGuard("themes"))) return;
+    await this.store().customizePro(this.body);
+    return this.redirect("/nodecms/themes?customized=1");
+  }
   async activateTheme() { if (!(await this.permissionGuard("themes"))) return; if (this.service("themes").has(this.body.theme)) await this.store().activateTheme(this.body.theme); return this.redirect("/nodecms/themes?activated=1"); }
   async uploadTheme() { if (!(await this.permissionGuard("themes"))) return; try { const theme = await this.service("archives").installTheme(this.body.dataUrl); this.service("themes").register(theme); return this.json({ ok: true, theme }); } catch (error) { return this.json({ ok: false, error: error.message }, 400); } }
   async users() { if (!this.adminGuard()) return; const { data } = await this.store().dashboard(); return this.render("admin/users", { user: this.user, users: data.users, error: this.query.error === "1" }); }
@@ -202,12 +291,13 @@ export class AdminController extends Controller {
   async downloadBackup() { if (!(await this.permissionGuard("backups"))) return; let contents; try { contents = await this.store().readBackup(this.params.name); } catch { return this.context.abort(404, "Backup not found"); } this.context.response.baseHeaders["content-disposition"] = `attachment; filename="${this.params.name}"`; return this.context.text(contents, 200, "application/json; charset=utf-8"); }
   async restoreBackup() { if (!(await this.permissionGuard("backups"))) return; try { await this.store().restoreBackup(this.params.name); } catch (error) { return this.redirect(`/nodecms/backups?error=${encodeURIComponent(error.message)}`); } return this.redirect("/nodecms/backups?restored=1"); }
   async deleteBackup() { if (!(await this.permissionGuard("backups"))) return; await this.store().deleteBackup(this.params.name); return this.redirect("/nodecms/backups?deleted=1"); }
-  async integrations() {
-    if (!(await this.permissionGuard("integrations"))) return;
+  /** The integration form fields, shared by Admin settings and the Integrations screen. Secrets are never sent to the page. */
+  async integrationCategories() {
     const store = this.store();
     const config = await store.integrations();
+    const stored = (await store.read()).integrations ?? {};
     const mask = (value) => (value ? "•••••••• saved" : "");
-    const categories = store.integrationCatalog().map((category) => {
+    return store.integrationCatalog().map((category) => {
       const providers = category.providers.map((provider) => {
         const values = config[provider.id] ?? {};
         const required = provider.required ?? provider.fields.map((field) => field.key);
@@ -220,6 +310,7 @@ export class AdminController extends Controller {
             name: `${provider.id}__${field.key}`,
             label: field.label,
             secret: Boolean(field.secret),
+            removable: Boolean(field.secret && stored[provider.id]?.[field.key]),
             value: field.secret ? "" : (values[field.key] ?? ""),
             placeholder: field.secret ? (mask(values[field.key]) || "Paste to set") : (field.placeholder ?? "")
           }))
@@ -227,7 +318,10 @@ export class AdminController extends Controller {
       });
       return { name: category.name, blurb: category.blurb, providers, ready: providers.filter((provider) => provider.configured).length, total: providers.length };
     });
-    return this.render("admin/integrations", { user: this.user, saved: this.query.saved === "1", categories });
+  }
+  async integrations() {
+    if (!(await this.permissionGuard("integrations"))) return;
+    return this.render("admin/integrations", { user: this.user, saved: this.query.saved === "1", categories: await this.integrationCategories() });
   }
   async saveIntegrations() { if (!(await this.permissionGuard("integrations"))) return; await this.store().saveIntegrations(this.body); return this.redirect("/nodecms/integrations?saved=1"); }
   async plugins() {

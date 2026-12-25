@@ -152,6 +152,13 @@ test("backup destinations and integration settings are configuration-driven", as
     await store.saveIntegrations({ webhook__url: "https://example.com/hook2" });
     assert.equal((await store.integrations()).mediacloudhub.apiKey, "mch_live_key");
 
+    // Ticking "remove" clears a stored secret; untouched secrets stay.
+    await store.saveIntegrations({ twilio__authToken: "tw-secret", webhook__url: "https://example.com/hook2" });
+    await store.saveIntegrations({ twilio__authToken__remove: "on", webhook__url: "https://example.com/hook2" });
+    assert.equal((await store.integrations()).twilio.authToken, "");
+    assert.equal((await store.integrations()).mediacloudhub.apiKey, "mch_live_key");
+    assert.equal((await store.integrations()).paid2marketing.apiUrl, "https://paid2marketing.com/api");
+
     destinations = await store.backupDestinations();
     assert.ok(destinations.find((item) => item.id === "googleDrive").configured);
     assert.ok(destinations.find((item) => item.id === "mediacloudhub").configured);

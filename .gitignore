@@ -38,8 +38,14 @@ public/generated/
 platforms/mobile/www/
 platforms/native/
 
+# One-time setup code, removed once the site is installed
+storage/.install-code
+
 # Visitor statistics written at runtime
 storage/analytics/
+
+# Sign-in log written at runtime
+storage/monitor/
 
 # Written on the server by deploy.sh; can hold a GitHub token
 deployment/deploy.config

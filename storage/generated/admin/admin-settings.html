@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Admin settings — </title>
+    <link rel="stylesheet" href="/public/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="/public/cms.css">
     <link rel="stylesheet" href="/public/cms-workspace.css">
     <link rel="stylesheet" href="/admin-theme.css?v=">
@@ -53,7 +54,7 @@
         <div>
           <p class="kicker">Administration</p>
           <h1>Admin settings</h1>
-          <p class="muted">Brand the admin panel and choose a private login address.</p>
+          <p class="muted">Brand the admin panel, choose a private login address, and connect outside services.</p>
         </div>
       </header>
       <form method="post" action="/nodecms/admin-settings/appearance" data-admin-appearance="" class="panel stack admin-settings-form">
@@ -84,9 +85,94 @@
             </label>
           </div>
         </div>
+        <div data-typography="" class="color-group">
+          <div class="panel-head">
+            <h2 id="fonts">Fonts</h2>
+            <span class="muted">Fonts already on each visitor's device, so nothing is downloaded.</span>
+          </div>
+          <div class="color-grid">
+          </div>
+          <div aria-hidden="true" class="font-sample">
+            <div data-font-sample="menu" class="font-sample-menu">Posts · Pages · Media</div>
+            <div>
+              <strong data-font-sample="heading">Heading sample</strong>
+              <p data-font-sample="body">The quick brown fox jumps over the lazy dog. 0123456789</p>
+            </div>
+          </div>
+        </div>
+        <div data-login-designer="" class="color-group">
+          <input type="hidden" name="loginForm" value="1">
+          <div class="panel-head">
+            <h2 id="login">Login form</h2>
+            <a href="?preview=1" target="_blank" rel="noopener" class="linklike">Open saved login page ↗</a>
+          </div>
+          <div data-login-preview="" aria-hidden="true" hidden="" class="login-preview">
+            <div data-part="card" class="login-preview-card">
+              <div data-part="brand" class="login-preview-brand"></div>
+              <div data-part="title" class="login-preview-title"></div>
+              <div data-part="subtitle" class="login-preview-muted"></div>
+              <div data-part="email" class="login-preview-label"></div>
+              <div data-part="input" class="login-preview-input">name@example.com</div>
+              <div data-part="password" class="login-preview-label"></div>
+              <div data-part="input" class="login-preview-input">••••••••</div>
+              <div data-part="button" class="login-preview-button"></div>
+              <div data-part="back" class="login-preview-center"></div>
+              <div data-part="footer" class="login-preview-center"></div>
+            </div>
+          </div>
+          <h3>Login logo</h3>
+          <input type="hidden" name="loginLogoDataUrl" value="" data-login-logo-data="">
+          <div class="color-grid">
+            <label class="color-field">
+              <span>Upload a login logo</span>
+              <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-login-logo-file="">
+            </label>
+            <label class="color-field">
+              <span>…or pick from the media library</span>
+              <select data-login-logo-media="">
+                <option value="">Choose an image</option>
+              </select>
+            </label>
+            <label class="color-field">
+              <span>…or enter an image path</span>
+              <input type="text" name="loginLogoUrl" value="" placeholder="Same as the admin logo">
+            </label>
+          </div>
+          <p data-login-logo-message="" class="field-hint login-logo-hint">PNG, JPG, GIF or WebP, up to 150 KB. Leave the path empty to use the admin logo.</p>
+          <h3>Wording</h3>
+          <p class="field-hint">Leave the title, subtitle, or footer note empty to hide it. An empty brand name uses the admin panel name.</p>
+          <div class="color-grid">
+          </div>
+          <div class="login-toggles">
+            <label class="checkbox-row">
+              <input type="checkbox" name="loginShowBrand">
+              <span>Show the logo or name</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" name="loginShowBack">
+              <span>Show the back link</span>
+            </label>
+          </div>
+          <h3>Layout & background</h3>
+          <div class="color-grid">
+            <label class="color-field">
+              <span>Background image path</span>
+              <input type="text" name="loginBgImage" value="" placeholder="/public/uploads/background.jpg">
+            </label>
+            <label class="color-field">
+              <span>…or pick from the media library</span>
+              <select data-login-media="">
+                <option value="">Choose an image</option>
+              </select>
+            </label>
+          </div>
+          <h3>Colours</h3>
+          <div class="color-grid">
+          </div>
+        </div>
         <div class="form-actions">
           <button type="submit" class="primary">Save appearance</button>
-          <button type="submit" name="reset" value="1" formnovalidate="" data-confirm="Reset every admin colour and the logo to the defaults?" class="linklike">Reset to defaults</button>
+          <button type="submit" name="reset" value="1" formnovalidate="" data-confirm="Reset every admin colour, the fonts, the login form, and the logo to the defaults?" class="linklike">Reset to defaults</button>
         </div>
       </form>
       <form id="login-url" method="post" action="/nodecms/admin-settings/login-url" class="panel stack admin-settings-form">
@@ -110,6 +196,17 @@
         <div class="form-actions">
           <button type="submit" data-confirm="Change the login URL? You will need the new address to sign in next time." class="primary">Save login URL</button>
         </div>
+      </form>
+      <header id="integrations" class="admin-top">
+        <div>
+          <p class="kicker">Connections</p>
+          <h2>Integrations</h2>
+          <p class="muted">Backup, SMS, advertising, analytics, chat, and email marketing. The Integrations screen shows these same settings. Leave a secret field blank to keep the current value.</p>
+        </div>
+      </header>
+      <form method="post" action="/nodecms/admin-settings/integrations" id="integrations-form" class="stack settings-form">
+        <input type="hidden" name="_csrf" value="">
+        <button type="submit" class="primary">Save integrations</button>
       </form>
     </main>
   </body>

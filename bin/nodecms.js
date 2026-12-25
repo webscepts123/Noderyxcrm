@@ -51,9 +51,11 @@ async function createProject(directory) {
     "package-lock.json",
     "public/generated",
     "public/uploads",
+    "storage/.install-code",
     "storage/analytics",
     "storage/backups",
-    "storage/cms.json"
+    "storage/cms.json",
+    "storage/monitor"
   ]);
 
   await mkdir(target, { recursive: true });
@@ -92,7 +94,7 @@ async function createProject(directory) {
     if (result.status !== 0) throw new Error("Dependency installation failed; run npm install in the new project.");
   }
 
-  console.log(`\nNext steps:\n  cd ${directory}\n  npm run seed\n  npm run dev\n\nCMS login: /nodecms/login`);
+  console.log(`\nNext steps:\n  cd ${directory}\n  npm run dev\n\nThen open the setup address printed in the terminal to choose the security key,\ndatabase, and administrator logins.`);
 }
 
 if (!wantsHelp && requestedDirectory) {

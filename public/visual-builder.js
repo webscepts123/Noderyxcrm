@@ -137,6 +137,11 @@ if (openButton) {
     c.hidden = !c.querySelector('.nvb-widget-label').textContent.toLowerCase().includes(search.value.toLowerCase());
   }));
   const templates = {
+    '2027 Pro': [
+      { type:'hero', text:'Inside the studio', alt:'Notes on design, experiments and the people behind our work.', style:{ background:'#202052', color:'#ffffff', padding:48, radius:24, animation:'fade-up' } },
+      { type:'columns', text:'Field notes\nIdeas from projects in progress.', alt:'Studio news\nNew releases and upcoming events.', style:{ background:'#efedff', color:'#202052', padding:32, radius:20 } },
+      { type:'accordion', text:'When do you publish?::Look for new stories every Friday.\nCan I contribute?::Send us a short outline of your idea.', style:{ padding:24 } }
+    ],
     'Landing page': [{ type:'hero', text:'Your next chapter starts here', alt:'Introduce your business and the value you bring.', style:{ background:'#e5efe8', padding:60, align:'center', animation:'fade-up' } }, { type:'columns', text:'Designed around you\nExplain your first benefit.', alt:'Built to make a difference\nExplain your second benefit.', style:{ animation:'fade-up', animDelay:150 } }, { type:'cta', text:'Ready to get started?', alt:'Contact us', url:'/contact', style:{ background:'#e5efe8', align:'center', animation:'zoom' } }],
     'Article layout': [{ type:'heading', text:'A story worth sharing' }, { type:'text', text:'Start your article here.' }, { type:'quote', text:'Highlight a memorable thought.', alt:'Author' }, { type:'text', text:'Continue your story.' }],
     'Services': [{ type:'heading', text:'What we can do for you' }, { type:'card', text:'Our services', alt:'Describe your expertise and how it helps your customers.', style:{ hover:'lift', shadow:'soft' } }, { type:'icon-list', text:'First benefit\nSecond benefit\nThird benefit' }],

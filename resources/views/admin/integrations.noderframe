@@ -3,6 +3,7 @@ html lang="en"
     meta charset="utf-8"
     meta name="viewport" content="width=device-width, initial-scale=1"
     title "Integrations — Noderyx CMS"
+    link rel="stylesheet" href="/public/fontawesome/css/all.min.css"
     link rel="stylesheet" href="/public/cms.css"
     link rel="stylesheet" href="/public/cms-workspace.css"
     link rel="stylesheet" href="/admin-theme.css?v={{admin.version}}"
@@ -31,6 +32,12 @@ html lang="en"
         a href="/nodecms/menus" "Menus"
         a href="/nodecms/themes" "Themes"
         a href="/nodecms/plugins" "Plugins"
+        if admin.hasPluginNav
+          p.nav-section "Installed plugins"
+          for item in admin.pluginNav
+            a.nav-plugin href="{{item.url}}"
+              span class="nav-plugin-icon {{item.icon}}" aria-hidden="true"
+              span.nav-plugin-label "{{item.name}}"
         p.nav-section "System"
         a href="/nodecms/users" "Users"
         a href="/nodecms/roles" "Roles & permissions"
@@ -54,7 +61,7 @@ html lang="en"
           h1 "Integrations"
       if saved
         div.notice.success "Integration settings saved."
-      p.muted "Providers are grouped by what they do. Select one to open its settings. Environment variables set the defaults; anything saved here overrides them. Leave a secret field blank to keep the current value."
+      p.muted "Providers are grouped by what they do. Select one to open its settings. Leave a secret field blank to keep the current value."
       form.stack.settings-form#integrations-form method="post" action="/nodecms/integrations"
         input type="hidden" name="_csrf" value="{{csrfToken}}"
         for category in categories
@@ -80,6 +87,10 @@ html lang="en"
                         input type="password" name="{{field.name}}" placeholder="{{field.placeholder}}" autocomplete="off"
                       else
                         input name="{{field.name}}" value="{{field.value}}" placeholder="{{field.placeholder}}"
+                    if field.removable
+                      label.checkbox-row
+                        input type="checkbox" name="{{field.name}}__remove"
+                        span "Remove the saved {{field.label}}"
         button.primary type="submit" "Save integrations"
       p.muted
         a href="/nodecms/backups" "Back to backups"

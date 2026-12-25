@@ -4,6 +4,14 @@ import { join } from "node:path";
 const BUILT_IN_THEMES = Object.freeze({
   default: {
     id: "default",
+    name: "2027 Pro",
+    description: "Searchable stories and a customizable homepage. Choose a published page in Customize or start with the 2027 Pro builder template.",
+    pro: true,
+    views: { home: "site/home", post: "site/post", page: "site/post" },
+    stylesheet: "/public/theme-2027.css"
+  },
+  journal: {
+    id: "journal",
     name: "Noderyx Journal",
     description: "The clean, responsive publishing theme included with Noderyx CMS.",
     views: { home: "site/home", post: "site/post", page: "site/post" },
@@ -28,6 +36,8 @@ export class ThemeManager {
 
   register(theme) { if (theme?.id) this.themes[theme.id] = theme; return theme; }
   all() { return Object.values(this.themes); }
+
+  cards(active = "default") { return this.all().map(theme => ({ ...theme, active: theme.id === active })); }
 
   has(id) { return Boolean(this.themes[id]); }
 

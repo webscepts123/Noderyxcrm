@@ -63,6 +63,7 @@ h1, h2, h3, p { margin-top: 0; }
 .cool-nav { display: flex; align-items: center; justify-content: space-between; min-height: 4.75rem; gap: 2rem; }
 .cool-brand { display: inline-flex; align-items: center; gap: .7rem; font-size: 1.08rem; font-weight: 800; letter-spacing: -.02em; }
 .cool-brand-mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .65rem; color: #fff; background: linear-gradient(135deg, var(--noderyx-violet), var(--runtime-cyan)); box-shadow: 0 8px 22px rgb(124 92 255 / 35%); }
+.cool-brand-logo { width: 2rem; height: 2rem; object-fit: contain; }
 .cool-nav-links { display: flex; align-items: center; gap: 2rem; color: var(--cool-muted); font-size: .92rem; font-weight: 650; }
 .cool-nav-links a:hover { color: var(--cool-text); }
 .cool-nav-actions { display: flex; align-items: center; gap: .65rem; }

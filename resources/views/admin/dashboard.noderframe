@@ -3,12 +3,15 @@ html lang="en"
     meta charset="utf-8"
     meta name="viewport" content="width=device-width, initial-scale=1"
     title "Dashboard — Noderyx CMS"
+    link rel="stylesheet" href="/public/fontawesome/css/all.min.css"
     link rel="stylesheet" href="/public/cms.css"
     link rel="stylesheet" href="/public/cms-workspace.css"
     link rel="stylesheet" href="/admin-theme.css?v={{admin.version}}"
     link rel="stylesheet" href="/public/cms-analytics.css"
+    link rel="stylesheet" href="/public/cms-monitor.css"
     script src="/public/cms-admin.js" defer=""
-    script src="/public/cms-analytics.js" defer=""
+    script type="module" src="/public/cms-monitor.js"
+    script type="module" src="/public/cms-analytics.js"
   body.admin-body.dashboard-page
     div.sidebar
       if admin.logoUrl
@@ -33,6 +36,12 @@ html lang="en"
         a href="/nodecms/menus" "Menus"
         a href="/nodecms/themes" "Themes"
         a href="/nodecms/plugins" "Plugins"
+        if admin.hasPluginNav
+          p.nav-section "Installed plugins"
+          for item in admin.pluginNav
+            a.nav-plugin href="{{item.url}}"
+              span class="nav-plugin-icon {{item.icon}}" aria-hidden="true"
+              span.nav-plugin-label "{{item.name}}"
         p.nav-section "System"
         a href="/nodecms/users" "Users"
         a href="/nodecms/roles" "Roles & permissions"
@@ -55,15 +64,6 @@ html lang="en"
           p.kicker "Overview"
           h1 "Dashboard"
         a.button href="/nodecms/posts/new" "+ New post"
-      section.welcome-panel
-        div
-          p.kicker "YOUR PUBLISHING WORKSPACE"
-          h2 "Make something worth sharing."
-          p "Welcome back, {{user.name}}. Your content, your community, your next idea — all in one place."
-          div.welcome-actions
-            a.button href="/nodecms/posts/new" "Create a post"
-            a.welcome-link href="/nodecms/posts/new?type=page" "Build a page →"
-        div.welcome-mark aria-hidden="true" "N"
       section.insights id="analytics" data-analytics="/nodecms/analytics/data" aria-label="Site analytics"
         div.insights-head
           div
@@ -88,6 +88,25 @@ html lang="en"
               li
                 strong "{{tag.name}}"
                 span class="insights-tag is-{{tag.state}}" "{{tag.label}}"
+      section.welcome-panel
+        div
+          p.kicker "YOUR PUBLISHING WORKSPACE"
+          h2 "Make something worth sharing."
+          p "Welcome back, {{user.name}}. Your content, your community, your next idea — all in one place."
+          div.welcome-actions
+            a.button href="/nodecms/posts/new" "Create a post"
+            a.welcome-link href="/nodecms/posts/new?type=page" "Build a page →"
+        div.welcome-mark aria-hidden="true" "N"
+      section.insights.monitor id="monitor" data-monitor="/nodecms/monitor/data" aria-label="Site monitor"
+        div.insights-head
+          div
+            h2 "Site monitor"
+            p.muted "What is happening now, and what needs you."
+          div.insights-controls
+            span.monitor-updated data-updated="" "Loading…"
+            button.insights-toggle type="button" data-refresh="" "Refresh"
+        p.insights-message role="status" data-message="" hidden=""
+        div.insights-grid data-widgets=""
       section.stats
         article.stat
           span "Posts"

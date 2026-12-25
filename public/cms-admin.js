@@ -440,6 +440,20 @@
 
   // 2. Turn each "Content / Appearance / System" heading into a collapsible group.
   const sections = [...nav.querySelectorAll(".nav-section")];
+  const narrow = window.matchMedia("(max-width: 900px)");
+  const search = document.createElement("input");
+  search.type = "search";
+  search.className = "nav-search";
+  search.placeholder = "Find a menu item";
+  search.setAttribute("aria-label", search.placeholder);
+  nav.before(search);
+  nav.setAttribute("aria-label", "Administration");
+  const empty = document.createElement("p");
+  empty.className = "nav-empty";
+  empty.textContent = "No matching menu items";
+  empty.setAttribute("role", "status");
+  empty.hidden = true;
+  const groups = [];
   sections.forEach((heading, i) => {
     const key = "sec:" + (heading.textContent || String(i)).trim().toLowerCase();
     const group = document.createElement("div");
@@ -462,10 +476,15 @@
     heading.setAttribute("role", "button");
     heading.setAttribute("tabindex", "0");
     const apply = () => {
+      const rail = !narrow.matches && state.rail === true;
+      const closed = collapsed && !rail && !search.value.trim();
+      group.inert = closed;
+      heading.tabIndex = rail ? -1 : 0;
       heading.classList.toggle("collapsed", collapsed);
-      group.classList.toggle("collapsed", collapsed);
-      heading.setAttribute("aria-expanded", String(!collapsed));
+      group.classList.toggle("collapsed", closed);
+      heading.setAttribute("aria-expanded", String(!closed));
     };
+    groups.push({heading, group, apply});
     const toggle = () => { collapsed = !collapsed; state[key] = collapsed; save(); apply(); };
     apply();
     heading.addEventListener("click", toggle);
@@ -474,13 +493,40 @@
     });
   });
 
+  nav.append(empty);
+  const filterMenu = () => {
+    const query = search.value.trim().toLowerCase();
+    for (const link of links) link.hidden = !link.textContent.toLowerCase().includes(query);
+    for (const {heading, group, apply} of groups) {
+      heading.hidden = Boolean(query);
+      group.hidden = !group.querySelector("a:not([hidden])");
+      apply();
+    }
+    empty.hidden = links.some(link => !link.hidden);
+  };
+  search.addEventListener("input", filterMenu);
+  search.addEventListener("keydown", event => {
+    if (event.key === "Escape" && search.value) {
+      event.stopPropagation();
+      event.preventDefault();
+      search.value = "";
+      filterMenu();
+    }
+    if (event.key === "ArrowDown" || event.key === "Enter") {
+      event.preventDefault();
+      nav.querySelector("a:not([hidden])")?.focus();
+    }
+  });
+
   // 3. Collapse the sidebar to an icon-only rail.
   const railButton = document.createElement("button");
   railButton.type = "button";
   railButton.className = "nrx-rail-toggle";
   sidebar.append(railButton);
   const applyRail = () => {
-    const on = state.rail === true;
+    const on = state.rail === true && !narrow.matches;
+    if (on) search.value = "";
+    filterMenu();
     document.body.classList.toggle("nrx-rail", on);
     railButton.setAttribute("aria-pressed", String(on));
     railButton.setAttribute("aria-label", on ? "Expand sidebar" : "Collapse sidebar");
@@ -494,21 +540,36 @@
   const navToggle = document.createElement("button");
   navToggle.type = "button";
   navToggle.className = "nrx-nav-toggle";
+  sidebar.id ||= "admin-sidebar";
+  navToggle.setAttribute("aria-controls", sidebar.id);
   navToggle.setAttribute("aria-label", "Open navigation");
   navToggle.setAttribute("aria-expanded", "false");
   const scrim = document.createElement("div");
   scrim.className = "nrx-scrim";
-  document.body.append(navToggle, scrim);
+  sidebar.before(navToggle);
+  document.body.append(scrim);
 
   const setDrawer = (open) => {
+    const wasOpen = document.body.classList.contains("nrx-nav-open");
+    sidebar.inert = narrow.matches && !open;
+    for (const el of document.querySelectorAll(".admin-main,.cms-toolbar,.skip-link")) el.inert = open;
     document.body.classList.toggle("nrx-nav-open", open);
     navToggle.setAttribute("aria-expanded", String(open));
     navToggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+    if (open) {
+      search.value = "";
+      filterMenu();
+      (active || search).focus({preventScroll:true});
+      active?.scrollIntoView({block:"nearest"});
+    } else if (wasOpen && narrow.matches) navToggle.focus();
   };
+  setDrawer(false);
+  narrow.addEventListener("change", () => { setDrawer(false); applyRail(); });
   navToggle.addEventListener("click", () => setDrawer(!document.body.classList.contains("nrx-nav-open")));
   scrim.addEventListener("click", () => setDrawer(false));
-  document.addEventListener("keydown", (event) => { if (event.key === "Escape") setDrawer(false); });
-  const narrow = window.matchMedia("(max-width: 900px)");
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && navToggle.getAttribute("aria-expanded") === "true") setDrawer(false);
+  });
   nav.addEventListener("click", (event) => {
     if (event.target.closest("a") && narrow.matches) setDrawer(false);
   });
@@ -516,7 +577,7 @@
   // 5. Roving arrow-key focus through the visible links.
   nav.addEventListener("keydown", (event) => {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-    const visible = links.filter((a) => a.offsetParent !== null);
+    const visible = links.filter((a) => !a.closest("[inert]") && a.offsetParent !== null);
     const index = visible.indexOf(document.activeElement);
     if (index === -1) return;
     event.preventDefault();
@@ -554,7 +615,7 @@
   applyDensity();
   density.addEventListener('change', () => { preferences.density = density.value; save(); applyDensity(); });
   densityLabel.append(density); fields.append(densityLabel);
-  for (const [selector, title, key] of [['.welcome-panel', 'Welcome panel', 'welcome'], ['.stats', 'Site overview', 'stats'], ['.dashboard-tools', 'Management shortcuts', 'tools']]) {
+  for (const [selector, title, key] of [['#analytics', 'Site analytics', 'analytics'], ['.welcome-panel', 'Welcome panel', 'welcome'], ['#monitor', 'Site monitor', 'monitor'], ['.admin-main > .stats', 'Site overview', 'stats'], ['.dashboard-tools', 'Management shortcuts', 'tools']]) {
     const target = main.querySelector(selector);
     if (!target) continue;
     const label = create('label', '', title);
@@ -671,6 +732,115 @@ document.querySelectorAll('form[data-confirm]').forEach(form => {
 
   const form = document.querySelector('[data-admin-appearance]');
   if (!form) return;
+
+  // Font sample: shows the chosen fonts, size and weight before saving.
+  const typography = form.querySelector('[data-typography]');
+  if (typography) {
+    const field = (name) => typography.querySelector(`[name="${name}"]`);
+    const stack = (name) => field(name).selectedOptions[0]?.dataset.stack || field('bodyFont').selectedOptions[0]?.dataset.stack;
+    const sample = (name) => typography.querySelector(`[data-font-sample="${name}"]`);
+    const update = () => {
+      const size = Number(field('fontSize').value);
+      Object.assign(sample('body').style, { fontFamily: stack('bodyFont'), fontSize: `${size}px` });
+      Object.assign(sample('heading').style, { fontFamily: stack('headingFont'), fontSize: `${size + 2}px` });
+      Object.assign(sample('menu').style, { fontFamily: stack('menuFont'), fontSize: `${field('menuFontSize').value}px`, fontWeight: field('menuFontWeight').value });
+    };
+    typography.addEventListener('change', update);
+    update();
+  }
+
+  // Login form designer: redraw the preview from the unsaved form values.
+  const loginPreview = form.querySelector('[data-login-preview]');
+  if (loginPreview) {
+    const value = (name) => form.elements[name]?.value ?? '';
+    const parts = (name) => loginPreview.querySelectorAll(`[data-part="${name}"]`);
+    const [card] = parts('card');
+    const write = (name, text, color, visible = true) => {
+      const [node] = parts(name);
+      node.textContent = text;
+      node.hidden = !text || !visible;
+      node.style.color = color;
+    };
+    const mix = (color, amount) => `color-mix(in srgb, ${color} ${amount}%, transparent)`;
+    const draw = () => {
+      const image = value('loginBgImage').trim();
+      const overlay = mix(value('loginBg'), value('loginBgOverlay'));
+      const style = value('loginBgStyle');
+      loginPreview.style.background = style === 'image' && /^\/(?!\/)[^\s"'()<>\\]+$/.test(image)
+        ? `linear-gradient(${overlay},${overlay}),url("${image}") center/cover no-repeat ${value('loginBg')}`
+        : style === 'solid' ? value('loginBg') : `linear-gradient(135deg,${value('loginBg')},${value('loginBgEnd')})`;
+      loginPreview.style.justifyItems = value('loginPosition');
+      Object.assign(card.style, {
+        width: `min(${value('loginCardWidth')}px,100%)`, background: value('loginCardBg'), color: value('loginText'),
+        borderColor: value('loginCardBorder'), borderRadius: `${value('loginCardRadius')}px`,
+        boxShadow: { none: 'none', soft: '0 2px 8px #00000008', strong: '0 24px 60px #00000059' }[value('loginCardShadow')]
+      });
+      const muted = mix(value('loginText'), 65);
+      write('title', value('loginTitle').trim(), value('loginHeading'));
+      write('subtitle', value('loginSubtitle').trim(), muted);
+      for (const name of ['title', 'subtitle']) parts(name)[0].style.textAlign = value('loginAlign');
+      write('email', value('loginEmailLabel').trim() || 'Email', value('loginText'));
+      write('password', value('loginPasswordLabel').trim() || 'Password', value('loginText'));
+      write('button', value('loginButtonLabel').trim() || 'Sign in', value('loginButtonText'));
+      parts('button')[0].style.background = value('loginButtonBg');
+      write('back', value('loginBackLabel').trim() || '← Back to site', muted, form.elements.loginShowBack.checked);
+      write('footer', value('loginFooter').trim(), muted);
+      for (const input of parts('input')) Object.assign(input.style, { background: value('loginInputBg'), color: value('loginInputText'), borderColor: value('loginInputBorder'), borderRadius: `${value('loginFieldRadius')}px` });
+      const logo = value('loginLogoDataUrl') || value('loginLogoUrl').trim() || form.querySelector('[data-logo-preview] img')?.src;
+      const [button] = parts('button');
+      Object.assign(button.style, {
+        borderRadius: `${value('loginButtonRadius')}px`,
+        padding: { small: '8px 16px', medium: '11px 18px', large: '15px 26px' }[value('loginButtonSize')],
+        justifySelf: { full: 'stretch', left: 'start', center: 'center', right: 'end' }[value('loginButtonWidth')]
+      });
+      button.onmouseenter = () => { button.style.background = value('loginButtonHover'); };
+      button.onmouseleave = () => { button.style.background = value('loginButtonBg'); };
+      write('brand', !logo || form.elements.showBrandName.checked ? value('loginBrandName').trim() || value('brandName') : '', value('loginHeading'));
+      const [brand] = parts('brand');
+      if (logo) {
+        const picture = document.createElement('img');
+        picture.alt = '';
+        picture.src = logo;
+        picture.style.maxHeight = `${value('loginLogoSize')}px`;
+        brand.prepend(picture);
+      }
+      brand.hidden = !form.elements.loginShowBrand.checked;
+    };
+    form.querySelector('[data-login-media]')?.addEventListener('change', (event) => {
+      if (!event.target.value) return;
+      form.elements.loginBgImage.value = event.target.value;
+      form.elements.loginBgStyle.value = 'image';
+      draw();
+    });
+    const logoFile = form.querySelector('[data-login-logo-file]');
+    const logoHint = form.querySelector('[data-login-logo-message]');
+    const logoHintText = logoHint.textContent;
+    const setLogo = (path, data = '') => {
+      form.elements.loginLogoUrl.value = path;
+      form.elements.loginLogoDataUrl.value = data;
+      if (!data) logoFile.value = '';
+      draw();
+    };
+    logoFile.addEventListener('change', () => {
+      const file = logoFile.files?.[0];
+      const invalid = file && (!/^image\/(png|jpeg|gif|webp)$/.test(file.type) || file.size > 150 * 1024);
+      logoHint.textContent = invalid ? 'Choose a PNG, JPG, GIF or WebP image under 150 KB. For larger files, upload to Media and pick it from the library.' : logoHintText;
+      logoHint.classList.toggle('is-error', Boolean(invalid));
+      if (!file || invalid) { setLogo(form.elements.loginLogoUrl.value); return; }
+      const reader = new FileReader();
+      reader.addEventListener('load', () => setLogo('', String(reader.result)));
+      reader.readAsDataURL(file);
+    });
+    form.querySelector('[data-login-logo-media]').addEventListener('change', (event) => { if (event.target.value) setLogo(event.target.value); });
+    form.elements.loginLogoUrl.addEventListener('input', () => setLogo(form.elements.loginLogoUrl.value));
+    // The admin logo preview is the fallback here, so follow it when it changes.
+    new MutationObserver(draw).observe(form.querySelector('[data-logo-preview]'), { childList: true });
+    form.addEventListener('input', draw);
+    form.addEventListener('change', draw);
+    loginPreview.hidden = false;
+    draw();
+  }
+
   const preview = form.querySelector('[data-logo-preview]');
   const urlInput = form.querySelector('[data-logo-url]');
   const dataInput = form.querySelector('[data-logo-data]');

@@ -40,9 +40,68 @@
 .color-input{display:flex;align-items:center;gap:8px}
 .color-input input[type=color]{width:44px;height:40px;padding:3px;cursor:pointer;flex:none}
 .color-input input[type=text]{flex:1;min-width:0;font-family:ui-monospace,monospace;text-transform:lowercase}
+.font-sample{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:4px}.font-sample p{margin:4px 0 0}
+.font-sample-menu{padding:10px 14px;border-radius:3px;background:var(--dark);color:#d9e6de}
+.color-group h3{margin:22px 0 10px;font-size:14px}.color-group .field-hint{margin:0 0 12px}
+.color-group .login-logo-hint{margin:10px 0 0}
+.login-toggles{display:flex;gap:24px;flex-wrap:wrap;margin-top:14px}
+.login-preview{display:grid;align-items:center;min-height:420px;padding:28px;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.login-preview-card{zoom:.75;display:grid;gap:8px;padding:42px;border:1px solid;font-size:14px;overflow-wrap:anywhere}
+.login-preview-brand{display:flex;align-items:center;justify-content:center;gap:12px;font-size:23px;font-weight:700;margin-bottom:16px}.login-preview-brand img{max-width:100%;object-fit:contain}
+.login-preview-title{font-size:31px;font-weight:700;line-height:1.3}.login-preview-label{font-weight:600;margin-top:10px}
+.login-preview-input{padding:11px 13px;border:1px solid;border-radius:8px}.login-preview-button{margin-top:14px;padding:11px;border-radius:3px;text-align:center;font-weight:700}
+.login-preview-center{margin-top:12px;text-align:center}
 .form-actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .slug-input{display:flex;align-items:stretch;border:1px solid #ccd7d0;border-radius:8px;overflow:hidden;background:#fff}
 .slug-prefix{padding:11px 0 11px 13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%}
 .slug-input input{border:0;border-radius:0;flex:1;min-width:0;padding-left:2px}
 .login-url-current{word-break:break-all}
 @media (max-width:760px){.admin-logo-row{grid-template-columns:1fr}}
+
+/* Admin navigation. Colors and fonts come from the appearance settings. */
+.cms-toolbar{height:52px;gap:18px;padding-inline:22px}
+.cms-toolbar .toolbar-site,.cms-toolbar .toolbar-new{display:inline-flex;align-items:center;min-height:36px;white-space:nowrap;border-radius:10px;font-weight:650}
+.cms-toolbar .toolbar-new{padding:0 14px;background:color-mix(in srgb,currentColor 12%,transparent);border:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+.cms-toolbar .toolbar-new:hover{background:color-mix(in srgb,currentColor 22%,transparent)}
+.cms-toolbar .toolbar-site:hover{text-decoration:underline;text-underline-offset:4px}
+.toolbar-user{max-width:24vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar,.nrx-rail .sidebar{top:52px;padding-block:14px 10px}
+.sidebar .admin-brand{min-height:44px;padding-bottom:12px;overflow-wrap:anywhere}
+.sidebar .nav-search{flex:none;width:100%;height:38px;margin:2px 0 12px;padding:0 12px;color:inherit;background:color-mix(in srgb,currentColor 7%,transparent);border:1px solid color-mix(in srgb,currentColor 19%,transparent);border-radius:10px;font:inherit;font-size:13px}
+.nav-search::placeholder{color:inherit;opacity:.75}
+.nav-empty{font-size:13px;padding:0 10px}
+.sidebar .admin-nav [hidden],.nrx-rail .nav-search{display:none}
+.admin-nav a{min-height:39px;border-radius:10px;line-height:1.35;transition:background-color .16s,color .16s}
+.admin-nav a::before{opacity:.82}
+.admin-nav .nav-section{min-height:28px;margin:12px 10px 3px;letter-spacing:.1em}
+.sidebar .admin-nav{overscroll-behavior:contain;padding-bottom:10px}
+.sidebar .logout{padding-top:6px}
+.sidebar .logout button{min-height:36px}
+.sidebar :focus-visible,.cms-toolbar :focus-visible,.nrx-nav-toggle:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+@media(min-width:901px){
+  .sidebar{width:246px}
+  .admin-main{margin-left:246px;padding-top:84px}
+  .nrx-rail .admin-nav .nav-section{min-height:0;margin:7px 8px;padding:0;border-top:1px solid currentColor}
+  .sidebar .nrx-rail-toggle{width:100%;border-radius:9px}
+  body:not(.nrx-rail) .nrx-rail-toggle::after{content:"Collapse menu";margin-left:9px;font-size:12px}
+}
+@media(max-width:900px){
+  .cms-toolbar{padding:0 14px 0 60px;gap:12px}
+  .nrx-nav-toggle{top:4px;left:8px;width:44px;height:44px;z-index:85;border-radius:11px;box-shadow:none}
+  .nrx-nav-toggle[aria-expanded="true"]::before{content:"\00d7";mask:none;background:none;font:28px/20px system-ui}
+  body.nrx-nav-open{overflow:hidden}
+  body.nrx-nav-open .admin-brand{padding-left:8px}
+  .nrx-scrim{z-index:81;top:52px;backdrop-filter:blur(3px)}
+  .sidebar{z-index:82;width:min(324px,90vw);padding-inline:14px;border-radius:0 18px 18px 0;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  .sidebar .nav-search{font-size:16px;height:44px}
+  .admin-nav a,.sidebar .logout button{min-height:44px}
+  .admin-nav .nav-section{min-height:36px;margin-top:8px}
+  .admin-main{padding-top:76px}
+}
+@media(max-width:520px){
+  .cms-toolbar .toolbar-user{display:none}
+  .cms-toolbar{gap:6px;padding-right:8px}
+  .cms-toolbar .toolbar-new{padding:0 9px}
+  .cms-toolbar .toolbar-site{display:block;line-height:36px;overflow:hidden;text-overflow:ellipsis}
+}
+@media(prefers-reduced-motion:reduce){.admin-nav a{transition:none}}

@@ -3,10 +3,13 @@ html lang="en"
     meta charset="utf-8"
     meta name="viewport" content="width=device-width, initial-scale=1"
     title "Themes — Noderyx CMS"
+    link rel="stylesheet" href="/public/fontawesome/css/all.min.css"
     link rel="stylesheet" href="/public/cms.css"
     link rel="stylesheet" href="/public/cms-workspace.css"
     link rel="stylesheet" href="/admin-theme.css?v={{admin.version}}"
     script src="/public/cms-admin.js" defer=""
+    link rel="stylesheet" href="/public/pro-customize.css"
+    script src="/public/pro-customize.js" defer=""
   body.admin-body
     div.sidebar
       if admin.logoUrl
@@ -31,6 +34,12 @@ html lang="en"
         a href="/nodecms/menus" "Menus"
         a.active href="/nodecms/themes" "Themes"
         a href="/nodecms/plugins" "Plugins"
+        if admin.hasPluginNav
+          p.nav-section "Installed plugins"
+          for item in admin.pluginNav
+            a.nav-plugin href="{{item.url}}"
+              span class="nav-plugin-icon {{item.icon}}" aria-hidden="true"
+              span.nav-plugin-label "{{item.name}}"
         p.nav-section "System"
         a href="/nodecms/users" "Users"
         a href="/nodecms/roles" "Roles & permissions"
@@ -63,13 +72,46 @@ html lang="en"
       section.theme-grid
         for item in themes
           article.panel.theme-card
-            div.theme-preview "Aa"
+            if item.pro
+              div.theme-preview.pro-sample data-palette="{{settings.proPalette}}" "2027 Pro"
+            else
+              div.theme-preview "Aa"
             h2 "{{item.name}}"
             p.muted "{{item.description}}"
-            if item.id == activeTheme
+            if item.active
               span.status "Active"
+              if item.pro
+                button.primary type="button" id="customize-pro" "Customize"
             else
               form method="post" action="/nodecms/themes/activate"
                 input type="hidden" name="_csrf" value="{{csrfToken}}"
                 input type="hidden" name="theme" value="{{item.id}}"
                 button.primary type="submit" "Activate"
+      div id="pro-controls" hidden="" aria-label="Customize 2027 Pro"
+        form.stack method="post" action="/nodecms/themes/customize-pro"
+          input type="hidden" name="_csrf" value="{{csrfToken}}"
+          h2 "Customize 2027 Pro"
+          label "Homepage"
+            select name="homePageId" data-current="{{settings.homePageId}}"
+              option value="" "Latest stories"
+              for page in pages
+                option value="{{page.id}}" "{{page.title}}"
+          a id="pro-editor" href="/nodecms/posts/new" "Create a page"
+          p.muted "In the visual builder, open Templates and choose 2027 Pro. Publish the page to list it here."
+          label "Color palette"
+            select name="palette" data-current="{{settings.proPalette}}"
+              option value="violet" "Violet"
+              option value="ocean" "Ocean"
+              option value="ember" "Ember"
+          label "Story columns on desktop"
+            select name="grid" data-current="{{settings.proGrid}}"
+              option value="three" "Three"
+              option value="two" "Two"
+          strong "Story layout preview"
+          div.pro-sample "{{settings.tagline}}"
+          div.pro-columns
+            span "01"
+            span "02"
+            span "03"
+          button.primary type="submit" "Save changes"
+          button type="button" id="close-pro" "Cancel"

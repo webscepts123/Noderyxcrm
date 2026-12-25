@@ -12,7 +12,7 @@ html lang="en"
     if post.blocks
       link rel="stylesheet" href="/builder-style/{{post.type}}/{{post.slug}}"
       script type="module" src="/public/builder-runtime.js"
-  body.site-body data-layout="{{post.layout}}"
+  body.site-body data-palette="{{settings.proPalette}}" data-grid="{{settings.proGrid}}" data-layout="{{post.layout}}"
     header.site-header
       div.wrap.header-row
         a.brand href="/" "{{settings.siteName}}"

@@ -51,6 +51,7 @@ export function registerCmsRoutes(app) {
   app.post(`${CMS_PATH}/workspace/:kind/:id/delete`, AdminController.handle("deleteWorkspace"));
   app.get(CMS_PATH, AdminController.handle("dashboard"));
   app.get(`${CMS_PATH}/analytics/data`, AdminController.handle("analyticsData"));
+  app.get(`${CMS_PATH}/monitor/data`, AdminController.handle("monitorData"));
   app.get(`${CMS_PATH}/posts`, AdminController.handle("posts"));
   app.get(`${CMS_PATH}/posts/new`, AdminController.handle("editor"));
   app.get(`${CMS_PATH}/posts/:id/edit`, AdminController.handle("editor"));
@@ -65,9 +66,11 @@ export function registerCmsRoutes(app) {
   app.get(`${CMS_PATH}/admin-settings`, AdminController.handle("adminSettings"));
   app.post(`${CMS_PATH}/admin-settings/appearance`, AdminController.handle("saveAdminAppearance"));
   app.post(`${CMS_PATH}/admin-settings/login-url`, AdminController.handle("saveLoginUrl"));
+  app.post(`${CMS_PATH}/admin-settings/integrations`, AdminController.handle("saveAdminIntegrations"));
   app.get(`${CMS_PATH}/settings`, AdminController.handle("settings"));
   app.post(`${CMS_PATH}/settings`, AdminController.handle("saveSettings"));
   app.get(`${CMS_PATH}/themes`, AdminController.handle("themes"));
+  app.post(`${CMS_PATH}/themes/customize-pro`, AdminController.handle("customizePro"));
   app.post(`${CMS_PATH}/themes/activate`, AdminController.handle("activateTheme"));
   app.post(`${CMS_PATH}/themes/upload`, AdminController.handle("uploadTheme"));
   app.get(`${CMS_PATH}/users`, AdminController.handle("users"));

@@ -1,18 +1,19 @@
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve, sep } from "node:path";
+import { pluginIcon } from "./PluginIcons.js";
 
 const CORE_VERSION = await readFile(new URL("../../package.json", import.meta.url), "utf8")
   .then((text) => JSON.parse(text).version)
   .catch(() => "1.0.0");
 
 const CORE_PLUGINS = [
-  { id: "visual-builder", name: "Noderyx Visual Builder", category: "Editor", description: "Built-in full-screen visual editor for posts and pages. Widgets, styling, templates, responsive previews, and revision support.", actionUrl: "/nodecms/posts/new?type=page&builder=1", actionLabel: "Open builder" },
-  { id: "content", name: "Content Publishing", category: "Content", description: "Posts, pages, categories, revisions, and publishing workflows.", actionUrl: "/nodecms/posts", actionLabel: "Manage content" },
-  { id: "media", name: "Media Library", category: "Content", description: "Image uploads, remote media, metadata, and featured images.", actionUrl: "/nodecms/media", actionLabel: "Open library" },
-  { id: "comments", name: "Comments", category: "Community", description: "Public discussion, moderation, approval, and spam controls.", actionUrl: "/nodecms/comments", actionLabel: "Moderate" },
-  { id: "seo", name: "SEO Toolkit", category: "Marketing", description: "Metadata, search indexing, and social sharing controls.", actionUrl: "/nodecms/settings", actionLabel: "Settings" },
-  { id: "backups", name: "CMS Backups", category: "System", description: "Timestamped JSON snapshots of site content and configuration.", actionUrl: "/nodecms/backups", actionLabel: "Backups" }
+  { id: "visual-builder", icon: "wand-magic-sparkles", name: "Noderyx Visual Builder", category: "Editor", description: "Built-in full-screen visual editor for posts and pages. Widgets, styling, templates, responsive previews, and revision support.", actionUrl: "/nodecms/posts/new?type=page&builder=1", actionLabel: "Open builder" },
+  { id: "content", icon: "newspaper", name: "Content Publishing", category: "Content", description: "Posts, pages, categories, revisions, and publishing workflows.", actionUrl: "/nodecms/posts", actionLabel: "Manage content" },
+  { id: "media", icon: "photo-film", name: "Media Library", category: "Content", description: "Image uploads, remote media, metadata, and featured images.", actionUrl: "/nodecms/media", actionLabel: "Open library" },
+  { id: "comments", icon: "comments", name: "Comments", category: "Community", description: "Public discussion, moderation, approval, and spam controls.", actionUrl: "/nodecms/comments", actionLabel: "Moderate" },
+  { id: "seo", icon: "magnifying-glass-chart", name: "SEO Toolkit", category: "Marketing", description: "Metadata, search indexing, and social sharing controls.", actionUrl: "/nodecms/settings", actionLabel: "Settings" },
+  { id: "backups", icon: "database", name: "CMS Backups", category: "System", description: "Timestamped JSON snapshots of site content and configuration.", actionUrl: "/nodecms/backups", actionLabel: "Backups" }
 ];
 
 const ICON_COLORS = ["#237a52", "#2f5d9e", "#8a4fb8", "#b4632a", "#1f7f86", "#a23d5c", "#56702a", "#4a4f9e"];
@@ -31,11 +32,6 @@ function humanize(name) {
   return bare.split(/[-_\s]+/).filter(Boolean).map((word) => word[0].toUpperCase() + word.slice(1)).join(" ") || String(name);
 }
 
-function initials(name) {
-  const words = String(name).replace(/^noderyx\s+/i, "").split(/\s+/).filter(Boolean);
-  return ((words[0]?.[0] ?? "P") + (words[1]?.[0] ?? "")).toUpperCase();
-}
-
 function iconColor(id) {
   let hash = 0;
   for (const char of String(id)) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
@@ -51,7 +47,7 @@ function decorate(plugin) {
   const active = plugin.active;
   return {
     ...plugin,
-    initials: initials(plugin.name),
+    icon: pluginIcon(plugin),
     color: iconColor(plugin.id),
     status: active ? "Active" : "Inactive",
     state: active ? "active" : "inactive",
@@ -131,6 +127,9 @@ export class PluginManager {
         homepage: safeUrl(manifest.homepage),
         actionUrl: active ? safeUrl(meta.settingsUrl ?? meta.adminUrl) : "",
         actionLabel: "Settings",
+        navUrl: safeUrl(meta.adminUrl ?? meta.settingsUrl),
+        icon: meta.icon,
+        keywords: manifest.keywords,
         source: "Local",
         active,
         broken: !local.manifest,
@@ -139,6 +138,14 @@ export class PluginManager {
     }
 
     return plugins.map(decorate);
+  }
+
+  /** Sidebar links for running plugins that have an admin page on this site. */
+  async navigation() {
+    return (await this.all())
+      .filter((plugin) => plugin.isLocal && plugin.active && !plugin.restartRequired && plugin.navUrl?.startsWith("/"))
+      .map(({ name, navUrl, icon }) => ({ name, url: navUrl, icon }))
+      .sort((a, b) => a.name.localeCompare(b.name));
   }
 
   async setActive(id, active) {

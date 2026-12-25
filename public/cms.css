@@ -80,6 +80,13 @@
 .admin-nav a[href="/nodecms/integrations"]{--nrx-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='18' cy='5' r='3'/%3E%3Ccircle cx='6' cy='12' r='3'/%3E%3Ccircle cx='18' cy='19' r='3'/%3E%3Cpath d='M8.6 13.5l6.8 4M15.4 6.5l-6.8 4'/%3E%3C/svg%3E")}
 .admin-nav a[href="/nodecms/settings"]{--nrx-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z'/%3E%3C/svg%3E")}
 
+/* installed plugins bring their own Font Awesome icon */
+.admin-nav a.nav-plugin::before{content:none}
+.admin-nav .nav-plugin .nav-plugin-icon{flex:0 0 18px;width:18px;font-size:15px;opacity:.82;transition:opacity .15s,transform .18s}
+.admin-nav .nav-plugin-label{overflow:hidden;text-overflow:ellipsis}
+.admin-nav .nav-plugin:hover .nav-plugin-icon{opacity:1;transform:scale(1.09)}
+.admin-nav .nav-plugin.active .nav-plugin-icon{opacity:1}
+
 /* collapsible section headers (upgraded from plain <p> by the script) */
 .admin-nav .nav-section{display:flex;align-items:center;cursor:pointer;user-select:none;transition:color .15s}
 .admin-nav .nav-section:hover{color:#a9c9b7}
@@ -129,7 +136,7 @@
   .nrx-rail .nav-section::after{display:block}
 }
 @media(prefers-reduced-motion:reduce){
-  .sidebar,.nav-group,.admin-nav a::before,.admin-nav .nav-section::after,.nrx-scrim,.nrx-rail-toggle::before{transition:none}
+  .sidebar,.nav-group,.admin-nav a::before,.admin-nav .nav-plugin .nav-plugin-icon,.admin-nav .nav-section::after,.nrx-scrim,.nrx-rail-toggle::before{transition:none}
 }
 
 /* =======================================================================
@@ -280,7 +287,7 @@ button[disabled]{opacity:.55;cursor:not-allowed}
 .plugin-row[data-status="inactive"] .plugin-icon{filter:grayscale(1);opacity:.6}
 
 .plugin-main{display:flex;gap:14px;min-width:0}
-.plugin-icon{flex:0 0 44px;display:grid;place-items:center;width:44px;height:44px;border-radius:11px;background:var(--plugin-color,var(--accent));color:#fff;font-size:15px;font-weight:800;letter-spacing:.02em}
+.plugin-icon{flex:0 0 44px;display:grid;place-items:center;width:44px;height:44px;border-radius:11px;background:var(--plugin-color,var(--accent));color:#fff;font-size:19px}
 .plugin-title{min-width:0}
 .plugin-title h2{margin:0 0 4px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
 .plugin-actions{display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;font-size:13px}

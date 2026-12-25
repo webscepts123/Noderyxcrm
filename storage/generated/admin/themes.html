@@ -4,10 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Themes — Noderyx CMS</title>
+    <link rel="stylesheet" href="/public/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="/public/cms.css">
     <link rel="stylesheet" href="/public/cms-workspace.css">
     <link rel="stylesheet" href="/admin-theme.css?v=">
     <script src="/public/cms-admin.js" defer=""></script>
+    <link rel="stylesheet" href="/public/pro-customize.css">
+    <script src="/public/pro-customize.js" defer=""></script>
   </head>
   <body class="admin-body">
     <div class="sidebar">
@@ -66,6 +69,41 @@
       </form>
       <section class="theme-grid">
       </section>
+      <div id="pro-controls" hidden="" aria-label="Customize 2027 Pro">
+        <form method="post" action="/nodecms/themes/customize-pro" class="stack">
+          <input type="hidden" name="_csrf" value="">
+          <h2>Customize 2027 Pro</h2>
+          <label>Homepage
+            <select name="homePageId" data-current="">
+              <option value="">Latest stories</option>
+            </select>
+          </label>
+          <a id="pro-editor" href="/nodecms/posts/new">Create a page</a>
+          <p class="muted">In the visual builder, open Templates and choose 2027 Pro. Publish the page to list it here.</p>
+          <label>Color palette
+            <select name="palette" data-current="">
+              <option value="violet">Violet</option>
+              <option value="ocean">Ocean</option>
+              <option value="ember">Ember</option>
+            </select>
+          </label>
+          <label>Story columns on desktop
+            <select name="grid" data-current="">
+              <option value="three">Three</option>
+              <option value="two">Two</option>
+            </select>
+          </label>
+          <strong>Story layout preview</strong>
+          <div class="pro-sample"></div>
+          <div class="pro-columns">
+            <span>01</span>
+            <span>02</span>
+            <span>03</span>
+          </div>
+          <button type="submit" class="primary">Save changes</button>
+          <button type="button" id="close-pro">Cancel</button>
+        </form>
+      </div>
     </main>
   </body>
 </html>

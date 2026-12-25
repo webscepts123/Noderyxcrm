@@ -4,12 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Dashboard — Noderyx CMS</title>
+    <link rel="stylesheet" href="/public/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="/public/cms.css">
     <link rel="stylesheet" href="/public/cms-workspace.css">
     <link rel="stylesheet" href="/admin-theme.css?v=">
     <link rel="stylesheet" href="/public/cms-analytics.css">
+    <link rel="stylesheet" href="/public/cms-monitor.css">
     <script src="/public/cms-admin.js" defer=""></script>
-    <script src="/public/cms-analytics.js" defer=""></script>
+    <script type="module" src="/public/cms-monitor.js"></script>
+    <script type="module" src="/public/cms-analytics.js"></script>
   </head>
   <body class="admin-body dashboard-page">
     <div class="sidebar">
@@ -57,18 +60,6 @@
         </div>
         <a href="/nodecms/posts/new" class="button">+ New post</a>
       </header>
-      <section class="welcome-panel">
-        <div>
-          <p class="kicker">YOUR PUBLISHING WORKSPACE</p>
-          <h2>Make something worth sharing.</h2>
-          <p>Welcome back, . Your content, your community, your next idea — all in one place.</p>
-          <div class="welcome-actions">
-            <a href="/nodecms/posts/new" class="button">Create a post</a>
-            <a href="/nodecms/posts/new?type=page" class="welcome-link">Build a page →</a>
-          </div>
-        </div>
-        <div aria-hidden="true" class="welcome-mark">N</div>
-      </section>
       <section id="analytics" data-analytics="/nodecms/analytics/data" aria-label="Site analytics" class="insights">
         <div class="insights-head">
           <div>
@@ -97,6 +88,32 @@
           <ul>
           </ul>
         </div>
+      </section>
+      <section class="welcome-panel">
+        <div>
+          <p class="kicker">YOUR PUBLISHING WORKSPACE</p>
+          <h2>Make something worth sharing.</h2>
+          <p>Welcome back, . Your content, your community, your next idea — all in one place.</p>
+          <div class="welcome-actions">
+            <a href="/nodecms/posts/new" class="button">Create a post</a>
+            <a href="/nodecms/posts/new?type=page" class="welcome-link">Build a page →</a>
+          </div>
+        </div>
+        <div aria-hidden="true" class="welcome-mark">N</div>
+      </section>
+      <section id="monitor" data-monitor="/nodecms/monitor/data" aria-label="Site monitor" class="insights monitor">
+        <div class="insights-head">
+          <div>
+            <h2>Site monitor</h2>
+            <p class="muted">What is happening now, and what needs you.</p>
+          </div>
+          <div class="insights-controls">
+            <span data-updated="" class="monitor-updated">Loading…</span>
+            <button type="button" data-refresh="" class="insights-toggle">Refresh</button>
+          </div>
+        </div>
+        <p role="status" data-message="" hidden="" class="insights-message"></p>
+        <div data-widgets="" class="insights-grid"></div>
       </section>
       <section class="stats">
         <article class="stat">

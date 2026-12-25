@@ -5,11 +5,12 @@ import { CmsStore } from "../../app/Services/CmsStore.js";
 
 export async function run() {
   loadEnvironment();
+  if (!process.env.CMS_ADMIN_PASSWORD) throw new Error("Set CMS_ADMIN_PASSWORD in .env first, or start the site and use the install form.");
   const store = await new CmsStore().initialize();
   const admin = await store.seedAdmin({
     name: process.env.CMS_ADMIN_NAME ?? "Administrator",
     email: process.env.CMS_ADMIN_EMAIL ?? "admin@example.com",
-    password: process.env.CMS_ADMIN_PASSWORD ?? "changeme123"
+    password: process.env.CMS_ADMIN_PASSWORD
   });
   console.log(`Seeded CMS administrator: ${admin.email}`);
   return admin;

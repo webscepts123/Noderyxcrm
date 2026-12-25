@@ -1,0 +1,9 @@
+@import url('/public/pro-palettes.css');
+#pro-dialog {width:min(490px,94vw);max-height:90dvh;padding:26px;border:0;border-radius:22px;color:#191932;background:white}
+#pro-dialog::backdrop {background:#12122b88}
+#pro-dialog a {color:#5240cb;text-decoration:underline}
+#pro-dialog select {display:block;width:100%;padding:10px}
+#pro-dialog h2 {margin:0}
+.theme-card .pro-sample,#pro-dialog .pro-sample {background:linear-gradient(115deg,var(--dark,#171735),var(--middle,#302879) 72%,var(--edge,#7162ff));color:white;padding:24px;font:bold 26px/1.1 system-ui;border-radius:14px;overflow-wrap:anywhere}
+.pro-columns {display:flex;gap:12px}
+.pro-columns span {flex:1;border:1px solid #dedee9;padding:12px;border-radius:10px}

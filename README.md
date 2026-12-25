@@ -27,15 +27,33 @@ After the starter is linked or published as a CLI package, the equivalent is:
 nodecms create my-cms
 ```
 
-Then seed the administrator and start the project:
+Then start the project and open the setup address it prints:
 
 ```bash
 cd ../my-cms
-npm run seed
 npm run dev
 ```
 
-The CMS login is available at `/nodecms/login`.
+## First-run setup
+
+A site without `storage/cms.json` shows an install form at `/install`. It asks for:
+
+1. **Site**: name, address, and an optional private login address.
+2. **Security key**: generate an `APP_KEY`, or keep the one already in `.env`.
+3. **Database**: none, MySQL/MariaDB, PostgreSQL, or MongoDB, with a connection
+   test. The CMS keeps its own content in `storage/cms.json`; the database is for
+   plugins and migrations.
+4. **Administrators**: one or more logins, each with a generated or chosen password.
+
+The form needs the one-time setup code. It is part of the address printed in the
+server log, and is saved in `storage/.install-code` for hosts without log access.
+The application needs write access to `.env` and `storage/`. When setup finishes,
+the site starts on the same port and `/install` stops working.
+
+To install without the form, set `CMS_ADMIN_NAME`, `CMS_ADMIN_EMAIL`,
+`CMS_ADMIN_PASSWORD`, and `APP_KEY` before the first start.
+
+The CMS login is available at `/nodecms/login` unless you chose another address.
 
 Core CMS modules include content and revisions, categories, comments and
 moderation, image uploads and remote media, navigation menus, multiple themes,
@@ -45,9 +63,20 @@ Administrators can install themes and plugins from their management screens.
 Theme ZIPs require `theme.json` and `style.css`; plugin ZIPs require a
 `package.json`. Uploaded plugin code is loaded after restarting the app.
 
+An active plugin with an `adminUrl` (or `settingsUrl`) on this site gets a link in
+the admin menu. Its [Font Awesome](https://fontawesome.com/search?ic=free) icon is
+chosen from the plugin's name, keywords, category and description. To choose the
+icon yourself, set `icon` in the plugin's `package.json`:
+
+```json
+{ "noderyx": { "adminUrl": "/nodecms/shop", "icon": "fa-solid fa-cart-shopping" } }
+```
+
+Free solid and brand icons work, for example `"fa-brands fa-stripe"`.
+
 ## Run this project
 
-Requires Node.js 26 or newer and Noderyx Framework 0.9.x.
+Requires Node.js 26 or newer and Noderyx Framework 1.0.x.
 
 ```powershell
 npm install
@@ -57,13 +86,9 @@ npm run dev
 Open `http://localhost:3000` for the public site. The CMS is namespaced under
 `/nodecms`: use `/nodecms/login` to sign in and `/nodecms` for the dashboard.
 
-The first run creates `storage/cms.json`. Default development credentials are:
-
-- Email: `admin@example.com`
-- Password: `changeme123`
-
-Set `CMS_ADMIN_EMAIL` and `CMS_ADMIN_PASSWORD` before the first run in production.
-Run `npm run seed` after changing them to create or update the administrator.
+The first run opens the install form described above. To add or reset an
+administrator later, set `CMS_ADMIN_EMAIL` and `CMS_ADMIN_PASSWORD` in `.env`,
+run `npm run seed`, then remove the password from `.env`.
 
 The public site loads the built-in `default` theme through `ThemeManager`. Theme
 selection is stored in CMS settings and safely falls back to the default theme.

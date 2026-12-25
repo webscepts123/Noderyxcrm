@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Set up Noderyx CMS</title>
+    <link rel="stylesheet" href="/public/install.css">
+    <script src="/public/install.js" defer=""></script>
+  </head>
+  <body>
+    <main class="install">
+      <header class="install-head">
+        <p class="brand">Noderyx CMS</p>
+        <h1>Set up your site</h1>
+      </header>
+      <form method="get" action="/install">
+        <h2>Enter the setup code</h2>
+        <p class="hint">The code proves that you run this server. It is printed in the server log when the application starts, and saved in the file storage/.install-code.</p>
+        <label>Setup code
+          <input name="code" required="" autocomplete="off" spellcheck="false" autofocus="">
+        </label>
+        <footer class="nav">
+          <button type="submit" class="primary">Continue</button>
+        </footer>
+      </form>
+    </main>
+  </body>
+</html>
