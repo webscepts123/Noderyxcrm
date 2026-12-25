@@ -1,6 +1,6 @@
 {
   "name": "create-noderyxcrm",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Noderyx CRM/CMS with a visual builder, publishing tools, and a WordPress-style admin workspace.",
   "type": "module",
   "license": "MIT",
